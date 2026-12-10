@@ -9,7 +9,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/CollisionObject
-public struct CollisionObject: ROS2Message, Equatable, Sendable {
+public struct CollisionObject: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/CollisionObject",
         typeHash: "RIHS01_74b0acd6d56be032bf4f764b2c2633f50588b5fb2bd71e97206c59052747cf7e"
@@ -186,5 +186,47 @@ public struct CollisionObject: ROS2Message, Equatable, Sendable {
             self.subframePoses = out
         }
         self.operation = try decoder.readUInt8()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/CollisionObject"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "pose", type: .message(Pose.self)),
+        ROS2Field(name: "id", type: .string(maxLength: nil)),
+        ROS2Field(name: "type", type: .message(ObjectType.self)),
+        ROS2Field(name: "primitives", type: .sequence(.message(SolidPrimitive.self), maxLength: nil)),
+        ROS2Field(name: "primitive_poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+        ROS2Field(name: "meshes", type: .sequence(.message(Mesh.self), maxLength: nil)),
+        ROS2Field(name: "mesh_poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+        ROS2Field(name: "planes", type: .sequence(.message(Plane.self), maxLength: nil)),
+        ROS2Field(name: "plane_poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+        ROS2Field(name: "subframe_names", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "subframe_poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+        ROS2Field(name: "operation", type: .byte),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "ADD", type: .byte, value: "0"),
+        ROS2Constant(name: "REMOVE", type: .byte, value: "1"),
+        ROS2Constant(name: "APPEND", type: .byte, value: "2"),
+        ROS2Constant(name: "MOVE", type: .byte, value: "3"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(pose)
+        case 2: return .string(id)
+        case 3: return .message(type)
+        case 4: return .array(ROS2ArrayValue(primitives))
+        case 5: return .array(ROS2ArrayValue(primitivePoses))
+        case 6: return .array(ROS2ArrayValue(meshes))
+        case 7: return .array(ROS2ArrayValue(meshPoses))
+        case 8: return .array(ROS2ArrayValue(planes))
+        case 9: return .array(ROS2ArrayValue(planePoses))
+        case 10: return .array(ROS2ArrayValue(subframeNames))
+        case 11: return .array(ROS2ArrayValue(subframePoses))
+        case 12: return .uint(UInt64(operation))
+        default: return nil
+        }
     }
 }

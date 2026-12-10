@@ -44,7 +44,7 @@ public enum MoveGroupAction: ROS2Action {
 
     public static var typeInfo: ROS2ActionTypeInfo { typeInfo(for: .jazzy) }
 
-    public struct Goal: CDRCodable, Equatable, Sendable {
+    public struct Goal: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var request: MotionPlanRequest
         public var planningOptions: PlanningOptions
 
@@ -65,9 +65,23 @@ public enum MoveGroupAction: ROS2Action {
             self.request = try MotionPlanRequest(from: decoder)
             self.planningOptions = try PlanningOptions(from: decoder)
         }
+
+        public static let rosTypeName = "moveit_msgs/action/MoveGroup_Goal"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "request", type: .message(MotionPlanRequest.self)),
+            ROS2Field(name: "planning_options", type: .message(PlanningOptions.self)),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(request)
+            case 1: return .message(planningOptions)
+            default: return nil
+            }
+        }
     }
 
-    public struct Result: CDRCodable, Equatable, Sendable {
+    public struct Result: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var errorCode: MoveItErrorCodes
         public var trajectoryStart: RobotState
         public var plannedTrajectory: RobotTrajectory
@@ -103,9 +117,29 @@ public enum MoveGroupAction: ROS2Action {
             self.executedTrajectory = try RobotTrajectory(from: decoder)
             self.planningTime = try decoder.readFloat64()
         }
+
+        public static let rosTypeName = "moveit_msgs/action/MoveGroup_Result"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "error_code", type: .message(MoveItErrorCodes.self)),
+            ROS2Field(name: "trajectory_start", type: .message(RobotState.self)),
+            ROS2Field(name: "planned_trajectory", type: .message(RobotTrajectory.self)),
+            ROS2Field(name: "executed_trajectory", type: .message(RobotTrajectory.self)),
+            ROS2Field(name: "planning_time", type: .float64),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(errorCode)
+            case 1: return .message(trajectoryStart)
+            case 2: return .message(plannedTrajectory)
+            case 3: return .message(executedTrajectory)
+            case 4: return .float(planningTime)
+            default: return nil
+            }
+        }
     }
 
-    public struct Feedback: CDRCodable, Equatable, Sendable {
+    public struct Feedback: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var state: String
 
         public init(state: String = "") {
@@ -119,11 +153,23 @@ public enum MoveGroupAction: ROS2Action {
         public init(from decoder: CDRDecoder) throws {
             self.state = try decoder.readString()
         }
+
+        public static let rosTypeName = "moveit_msgs/action/MoveGroup_Feedback"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "state", type: .string(maxLength: nil))
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .string(state)
+            default: return nil
+            }
+        }
     }
 }
 
 /// moveit_msgs/action/MoveGroup_SendGoal_Request
-public struct MoveGroup_SendGoal_Request: ROS2Message, Equatable, Sendable {
+public struct MoveGroup_SendGoal_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static func typeInfo(for distro: ROS2Distro) -> ROS2MessageTypeInfo {
         let typeHash: String?
         if !distro.supportsTypeHash {
@@ -161,10 +207,24 @@ public struct MoveGroup_SendGoal_Request: ROS2Message, Equatable, Sendable {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.goal = try MoveGroupAction.Goal(from: decoder)
     }
+
+    public static let rosTypeName = "moveit_msgs/action/MoveGroup_SendGoal_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "goal", type: .message(MoveGroupAction.Goal.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(goal)
+        default: return nil
+        }
+    }
 }
 
 /// moveit_msgs/action/MoveGroup_SendGoal_Response
-public struct MoveGroup_SendGoal_Response: ROS2Message, Equatable, Sendable {
+public struct MoveGroup_SendGoal_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/action/MoveGroup_SendGoal_Response",
         typeHash: "RIHS01_53b2e441aac2e196a87222d1f9f64c0745f4288d1b967826993d6a35edeceaab"
@@ -190,10 +250,24 @@ public struct MoveGroup_SendGoal_Response: ROS2Message, Equatable, Sendable {
         self.accepted = try decoder.readBool()
         self.stamp = try Time(from: decoder)
     }
+
+    public static let rosTypeName = "moveit_msgs/action/MoveGroup_SendGoal_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "accepted", type: .bool),
+        ROS2Field(name: "stamp", type: .message(Time.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(accepted)
+        case 1: return .message(stamp)
+        default: return nil
+        }
+    }
 }
 
 /// moveit_msgs/action/MoveGroup_GetResult_Request
-public struct MoveGroup_GetResult_Request: ROS2Message, Equatable, Sendable {
+public struct MoveGroup_GetResult_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/action/MoveGroup_GetResult_Request",
         typeHash: "RIHS01_3d618f3ef553f48620196cb9586ab1012cc219c597a409bba860f6a23b8743a4"
@@ -212,10 +286,22 @@ public struct MoveGroup_GetResult_Request: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
     }
+
+    public static let rosTypeName = "moveit_msgs/action/MoveGroup_GetResult_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        default: return nil
+        }
+    }
 }
 
 /// moveit_msgs/action/MoveGroup_GetResult_Response
-public struct MoveGroup_GetResult_Response: ROS2Message, Equatable, Sendable {
+public struct MoveGroup_GetResult_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/action/MoveGroup_GetResult_Response",
         typeHash: "RIHS01_c13439db4b8be0a7056e604be863d5f4b6265cdb64887e26e12cfa5622c58682"
@@ -241,10 +327,24 @@ public struct MoveGroup_GetResult_Response: ROS2Message, Equatable, Sendable {
         self.status = try decoder.readInt8()
         self.result = try MoveGroupAction.Result(from: decoder)
     }
+
+    public static let rosTypeName = "moveit_msgs/action/MoveGroup_GetResult_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "status", type: .int8),
+        ROS2Field(name: "result", type: .message(MoveGroupAction.Result.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(status))
+        case 1: return .message(result)
+        default: return nil
+        }
+    }
 }
 
 /// moveit_msgs/action/MoveGroup_FeedbackMessage
-public struct MoveGroup_FeedbackMessage: ROS2Message, Equatable, Sendable {
+public struct MoveGroup_FeedbackMessage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/action/MoveGroup_FeedbackMessage",
         typeHash: "RIHS01_c5b66e44e3b976db5536bf3eb773d83238c1d1d8c53ccaa7ccba28fad55fa352"
@@ -269,5 +369,19 @@ public struct MoveGroup_FeedbackMessage: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.feedback = try MoveGroupAction.Feedback(from: decoder)
+    }
+
+    public static let rosTypeName = "moveit_msgs/action/MoveGroup_FeedbackMessage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "feedback", type: .message(MoveGroupAction.Feedback.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(feedback)
+        default: return nil
+        }
     }
 }

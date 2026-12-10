@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/JointConstraint
-public struct JointConstraint: ROS2Message, Equatable, Sendable {
+public struct JointConstraint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/JointConstraint",
         typeHash: "RIHS01_4996641a8e12f5b7fde07f1cec1490324e1c4035ac5fc989ce99c9600c31e30d"
@@ -45,5 +45,25 @@ public struct JointConstraint: ROS2Message, Equatable, Sendable {
         self.toleranceAbove = try decoder.readFloat64()
         self.toleranceBelow = try decoder.readFloat64()
         self.weight = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/JointConstraint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "joint_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "position", type: .float64),
+        ROS2Field(name: "tolerance_above", type: .float64),
+        ROS2Field(name: "tolerance_below", type: .float64),
+        ROS2Field(name: "weight", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(jointName)
+        case 1: return .float(position)
+        case 2: return .float(toleranceAbove)
+        case 3: return .float(toleranceBelow)
+        case 4: return .float(weight)
+        default: return nil
+        }
     }
 }

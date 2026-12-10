@@ -46,7 +46,7 @@ public enum NavigateToPoseAction: ROS2Action {
 
     public static var typeInfo: ROS2ActionTypeInfo { typeInfo(for: .jazzy) }
 
-    public struct Goal: CDRCodable, Equatable, Sendable {
+    public struct Goal: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var pose: PoseStamped
         public var behaviorTree: String
 
@@ -67,9 +67,23 @@ public enum NavigateToPoseAction: ROS2Action {
             self.pose = try PoseStamped(from: decoder)
             self.behaviorTree = try decoder.readString()
         }
+
+        public static let rosTypeName = "nav2_msgs/action/NavigateToPose_Goal"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "pose", type: .message(PoseStamped.self)),
+            ROS2Field(name: "behavior_tree", type: .string(maxLength: nil)),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(pose)
+            case 1: return .string(behaviorTree)
+            default: return nil
+            }
+        }
     }
 
-    public struct Result: CDRCodable, Equatable, Sendable {
+    public struct Result: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         // swift-format-ignore: AlwaysUseLowerCamelCase
         public static let NONE: UInt16 = 0
         // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -128,9 +142,34 @@ public enum NavigateToPoseAction: ROS2Action {
                 self.errorMsg = try decoder.readString()
             }
         }
+
+        public static let rosTypeName = "nav2_msgs/action/NavigateToPose_Result"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "result", type: .message(EmptyMsg.self), until: .jazzy),
+            ROS2Field(name: "error_code", type: .uint16, since: .jazzy),
+            ROS2Field(name: "error_msg", type: .string(maxLength: nil), since: .jazzy),
+        ]
+        public static let constants: [ROS2Constant] = [
+            ROS2Constant(name: "NONE", type: .uint16, value: "0"),
+            ROS2Constant(name: "UNKNOWN", type: .uint16, value: "9000"),
+            ROS2Constant(name: "FAILED_TO_LOAD_BEHAVIOR_TREE", type: .uint16, value: "9001"),
+            ROS2Constant(name: "TF_ERROR", type: .uint16, value: "9002"),
+            ROS2Constant(name: "TIMEOUT", type: .uint16, value: "9003"),
+            ROS2Constant(name: "GOAL_REJECTED", type: .uint16, value: "1"),
+            ROS2Constant(name: "SEND_GOAL_FAILURE", type: .uint16, value: "2"),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(result)
+            case 1: return .uint(UInt64(errorCode))
+            case 2: return .string(errorMsg)
+            default: return nil
+            }
+        }
     }
 
-    public struct Feedback: CDRCodable, Equatable, Sendable {
+    public struct Feedback: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var currentPose: PoseStamped
         public var navigationTime: DurationMsg
         public var estimatedTimeRemaining: DurationMsg
@@ -190,11 +229,35 @@ public enum NavigateToPoseAction: ROS2Action {
                 self.headingTrackingError = 0.0
             }
         }
+
+        public static let rosTypeName = "nav2_msgs/action/NavigateToPose_Feedback"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "current_pose", type: .message(PoseStamped.self)),
+            ROS2Field(name: "navigation_time", type: .message(DurationMsg.self)),
+            ROS2Field(name: "estimated_time_remaining", type: .message(DurationMsg.self)),
+            ROS2Field(name: "number_of_recoveries", type: .int16),
+            ROS2Field(name: "distance_remaining", type: .float32),
+            ROS2Field(name: "position_tracking_error", type: .float32, since: .lyrical),
+            ROS2Field(name: "heading_tracking_error", type: .float32, since: .lyrical),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(currentPose)
+            case 1: return .message(navigationTime)
+            case 2: return .message(estimatedTimeRemaining)
+            case 3: return .int(Int64(numberOfRecoveries))
+            case 4: return .float(Double(distanceRemaining))
+            case 5: return .float(Double(positionTrackingError))
+            case 6: return .float(Double(headingTrackingError))
+            default: return nil
+            }
+        }
     }
 }
 
 /// nav2_msgs/action/NavigateToPose_SendGoal_Request
-public struct NavigateToPose_SendGoal_Request: ROS2Message, Equatable, Sendable {
+public struct NavigateToPose_SendGoal_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav2_msgs/action/NavigateToPose_SendGoal_Request",
         typeHash: "RIHS01_e9381f2acfe9fa8c4838a277d0cde28a93c483564827b9f13496b9c2092e4f09"
@@ -220,10 +283,24 @@ public struct NavigateToPose_SendGoal_Request: ROS2Message, Equatable, Sendable 
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.goal = try NavigateToPoseAction.Goal(from: decoder)
     }
+
+    public static let rosTypeName = "nav2_msgs/action/NavigateToPose_SendGoal_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "goal", type: .message(NavigateToPoseAction.Goal.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(goal)
+        default: return nil
+        }
+    }
 }
 
 /// nav2_msgs/action/NavigateToPose_SendGoal_Response
-public struct NavigateToPose_SendGoal_Response: ROS2Message, Equatable, Sendable {
+public struct NavigateToPose_SendGoal_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav2_msgs/action/NavigateToPose_SendGoal_Response",
         typeHash: "RIHS01_99f97fcbb07daf024df4b8c3f02f19ce7fa3183fcedfb76b8772a61a371a55fa"
@@ -249,10 +326,24 @@ public struct NavigateToPose_SendGoal_Response: ROS2Message, Equatable, Sendable
         self.accepted = try decoder.readBool()
         self.stamp = try Time(from: decoder)
     }
+
+    public static let rosTypeName = "nav2_msgs/action/NavigateToPose_SendGoal_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "accepted", type: .bool),
+        ROS2Field(name: "stamp", type: .message(Time.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(accepted)
+        case 1: return .message(stamp)
+        default: return nil
+        }
+    }
 }
 
 /// nav2_msgs/action/NavigateToPose_GetResult_Request
-public struct NavigateToPose_GetResult_Request: ROS2Message, Equatable, Sendable {
+public struct NavigateToPose_GetResult_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav2_msgs/action/NavigateToPose_GetResult_Request",
         typeHash: "RIHS01_106d3457cf0db4c4a8d3373bab3ff6aa8ba8ad99ae6392ce9784830a7d04ac93"
@@ -271,10 +362,22 @@ public struct NavigateToPose_GetResult_Request: ROS2Message, Equatable, Sendable
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
     }
+
+    public static let rosTypeName = "nav2_msgs/action/NavigateToPose_GetResult_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        default: return nil
+        }
+    }
 }
 
 /// nav2_msgs/action/NavigateToPose_GetResult_Response
-public struct NavigateToPose_GetResult_Response: ROS2Message, Equatable, Sendable {
+public struct NavigateToPose_GetResult_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "nav2_msgs/action/NavigateToPose_GetResult_Response",
         typeHash: "RIHS01_c59f178c377de5318919c00bdbf7884cb3b185acfdffceba6c9f161e0aa3cc81"
@@ -300,10 +403,24 @@ public struct NavigateToPose_GetResult_Response: ROS2Message, Equatable, Sendabl
         self.status = try decoder.readInt8()
         self.result = try NavigateToPoseAction.Result(from: decoder)
     }
+
+    public static let rosTypeName = "nav2_msgs/action/NavigateToPose_GetResult_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "status", type: .int8),
+        ROS2Field(name: "result", type: .message(NavigateToPoseAction.Result.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(status))
+        case 1: return .message(result)
+        default: return nil
+        }
+    }
 }
 
 /// nav2_msgs/action/NavigateToPose_FeedbackMessage
-public struct NavigateToPose_FeedbackMessage: ROS2Message, Equatable, Sendable {
+public struct NavigateToPose_FeedbackMessage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static func typeInfo(for distro: ROS2Distro) -> ROS2MessageTypeInfo {
         let typeHash: String?
         if !distro.supportsTypeHash {
@@ -340,5 +457,19 @@ public struct NavigateToPose_FeedbackMessage: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.feedback = try NavigateToPoseAction.Feedback(from: decoder)
+    }
+
+    public static let rosTypeName = "nav2_msgs/action/NavigateToPose_FeedbackMessage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "feedback", type: .message(NavigateToPoseAction.Feedback.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(feedback)
+        default: return nil
+        }
     }
 }

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// object_recognition_msgs/msg/ObjectType
-public struct ObjectType: ROS2Message, Equatable, Sendable {
+public struct ObjectType: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "object_recognition_msgs/msg/ObjectType",
         typeHash: "RIHS01_5eb3ee3976403366d7c50d7dbee8bec96b3bced1e752674a7194a35841632134"
@@ -30,5 +30,19 @@ public struct ObjectType: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.key = try decoder.readString()
         self.db = try decoder.readString()
+    }
+
+    public static let rosTypeName = "object_recognition_msgs/msg/ObjectType"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "key", type: .string(maxLength: nil)),
+        ROS2Field(name: "db", type: .string(maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(key)
+        case 1: return .string(db)
+        default: return nil
+        }
     }
 }

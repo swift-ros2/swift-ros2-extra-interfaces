@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Requires swift-ros2-rosidl 1.3.0 and swift-ros2-common-interfaces 1.1.0, and is regenerated with
+rosidl 1.3.0.
+
+### Added
+
+- Every message type, service request and response, and action part conforms to
+  `ROS2DescribedMessage`: `fields` with ROS names, types, defaults and the distributions that
+  have them, `constants`, `value(ofFieldAt:)` and `value(ofField:)` without reflection, and
+  `messageDefinition(for:)`, the `ros2msg` definition with its dependencies as rosbag2 and MCAP
+  store it.
+- `<Module>MessageTypes.all` in `ControlMsgs`, `MoveitMsgs`, `ObjectRecognitionMsgs` and
+  `OctomapMsgs` (31 types), sorted by ROS type name. `Nav2Msgs` generates no message here.
+
+### Changed
+
+- Arrays and sequences of numbers and `bool` are encoded and decoded in one pass instead of
+  element by element. The wire bytes do not change.
+
 ## 1.2.0 - 2026-11-09
 
 The Nav2 `NavigateToPose` action; see 1.2.0-rc.1 below. The generated code is the same as

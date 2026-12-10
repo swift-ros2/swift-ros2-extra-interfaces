@@ -7,7 +7,7 @@ import SwiftROS2Messages
 import TrajectoryMsgs
 
 /// moveit_msgs/msg/GenericTrajectory
-public struct GenericTrajectory: ROS2Message, Equatable, Sendable {
+public struct GenericTrajectory: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/GenericTrajectory",
         typeHash: "RIHS01_b38b4942aba82576ec047a9278c47785022ce66ca86d91827aba06cdc97793c6"
@@ -58,6 +58,22 @@ public struct GenericTrajectory: ROS2Message, Equatable, Sendable {
                 out.append(try CartesianTrajectory(from: decoder))
             }
             self.cartesianTrajectory = out
+        }
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/GenericTrajectory"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "joint_trajectory", type: .sequence(.message(JointTrajectory.self), maxLength: nil)),
+        ROS2Field(name: "cartesian_trajectory", type: .sequence(.message(CartesianTrajectory.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .array(ROS2ArrayValue(jointTrajectory))
+        case 2: return .array(ROS2ArrayValue(cartesianTrajectory))
+        default: return nil
         }
     }
 }

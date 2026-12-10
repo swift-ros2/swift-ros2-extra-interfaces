@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/AllowedCollisionMatrix
-public struct AllowedCollisionMatrix: ROS2Message, Equatable, Sendable {
+public struct AllowedCollisionMatrix: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/AllowedCollisionMatrix",
         typeHash: "RIHS01_ac0159eec0d99f73158c7349c9d1c01b3dc7f749d75a2ea22e74a2a1091a9b05"
@@ -42,9 +42,7 @@ public struct AllowedCollisionMatrix: ROS2Message, Equatable, Sendable {
             encoder.writeString(v)
         }
         encoder.writeUInt32(UInt32(defaultEntryValues.count))
-        for v in defaultEntryValues {
-            encoder.writeBool(v)
-        }
+        encoder.writeBoolArray(defaultEntryValues)
     }
 
     public init(from decoder: CDRDecoder) throws {
@@ -75,14 +73,24 @@ public struct AllowedCollisionMatrix: ROS2Message, Equatable, Sendable {
             }
             self.defaultEntryNames = out
         }
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Bool] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readBool())
-            }
-            self.defaultEntryValues = out
+        self.defaultEntryValues = try decoder.readBoolArray(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/AllowedCollisionMatrix"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "entry_names", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "entry_values", type: .sequence(.message(AllowedCollisionEntry.self), maxLength: nil)),
+        ROS2Field(name: "default_entry_names", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "default_entry_values", type: .sequence(.bool, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(entryNames))
+        case 1: return .array(ROS2ArrayValue(entryValues))
+        case 2: return .array(ROS2ArrayValue(defaultEntryNames))
+        case 3: return .array(ROS2ArrayValue(defaultEntryValues))
+        default: return nil
         }
     }
 }

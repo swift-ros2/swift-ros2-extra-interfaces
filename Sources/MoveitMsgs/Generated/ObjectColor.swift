@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/ObjectColor
-public struct ObjectColor: ROS2Message, Equatable, Sendable {
+public struct ObjectColor: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/ObjectColor",
         typeHash: "RIHS01_4f937f7b22942a9c4a6409c20255aaad1b5d9a003ae3c0edb779698be443c127"
@@ -31,5 +31,19 @@ public struct ObjectColor: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.id = try decoder.readString()
         self.color = try ColorRGBA(from: decoder)
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/ObjectColor"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "id", type: .string(maxLength: nil)),
+        ROS2Field(name: "color", type: .message(ColorRGBA.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(id)
+        case 1: return .message(color)
+        default: return nil
+        }
     }
 }

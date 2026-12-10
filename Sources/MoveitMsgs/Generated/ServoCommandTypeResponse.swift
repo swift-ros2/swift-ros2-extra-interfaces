@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/srv/ServoCommandType_Response
-public struct ServoCommandTypeResponse: ROS2Message, Equatable, Sendable {
+public struct ServoCommandTypeResponse: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/srv/ServoCommandType_Response",
         typeHash: "RIHS01_ac641d6c80f659dc4f3124b0db491727326ce5e01084e05525a7cad9b1d5f5d8"
@@ -23,5 +23,17 @@ public struct ServoCommandTypeResponse: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.success = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "moveit_msgs/srv/ServoCommandType_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "success", type: .bool)
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(success)
+        default: return nil
+        }
     }
 }

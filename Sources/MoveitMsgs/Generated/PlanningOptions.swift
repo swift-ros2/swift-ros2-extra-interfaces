@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/PlanningOptions
-public struct PlanningOptions: ROS2Message, Equatable, Sendable {
+public struct PlanningOptions: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/PlanningOptions",
         typeHash: "RIHS01_2570a8ed681162d1d3afbce3a8e7ff2b6fd519676d13cf952e0a388072b255db"
@@ -60,5 +60,31 @@ public struct PlanningOptions: ROS2Message, Equatable, Sendable {
         self.replan = try decoder.readBool()
         self.replanAttempts = try decoder.readInt32()
         self.replanDelay = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/PlanningOptions"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "planning_scene_diff", type: .message(PlanningScene.self)),
+        ROS2Field(name: "plan_only", type: .bool),
+        ROS2Field(name: "look_around", type: .bool),
+        ROS2Field(name: "look_around_attempts", type: .int32),
+        ROS2Field(name: "max_safe_execution_cost", type: .float64),
+        ROS2Field(name: "replan", type: .bool),
+        ROS2Field(name: "replan_attempts", type: .int32),
+        ROS2Field(name: "replan_delay", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(planningSceneDiff)
+        case 1: return .bool(planOnly)
+        case 2: return .bool(lookAround)
+        case 3: return .int(Int64(lookAroundAttempts))
+        case 4: return .float(maxSafeExecutionCost)
+        case 5: return .bool(replan)
+        case 6: return .int(Int64(replanAttempts))
+        case 7: return .float(replanDelay)
+        default: return nil
+        }
     }
 }

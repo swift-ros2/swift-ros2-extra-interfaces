@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/srv/ServoCommandType_Request
-public struct ServoCommandTypeRequest: ROS2Message, Equatable, Sendable {
+public struct ServoCommandTypeRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/srv/ServoCommandType_Request",
         typeHash: "RIHS01_4e77fd6a0be8f0d88b473f978c73130d6d142e0ffecd5d8199fa28c0086edae5"
@@ -30,5 +30,22 @@ public struct ServoCommandTypeRequest: ROS2Message, Equatable, Sendable {
 
     public init(from decoder: CDRDecoder) throws {
         self.commandType = try decoder.readInt8()
+    }
+
+    public static let rosTypeName = "moveit_msgs/srv/ServoCommandType_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "command_type", type: .int8)
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "JOINT_JOG", type: .int8, value: "0"),
+        ROS2Constant(name: "TWIST", type: .int8, value: "1"),
+        ROS2Constant(name: "POSE", type: .int8, value: "2"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(commandType))
+        default: return nil
+        }
     }
 }

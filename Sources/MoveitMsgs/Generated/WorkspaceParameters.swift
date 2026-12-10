@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/WorkspaceParameters
-public struct WorkspaceParameters: ROS2Message, Equatable, Sendable {
+public struct WorkspaceParameters: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/WorkspaceParameters",
         typeHash: "RIHS01_5001636b05e9fef44faf0220f88552cab9954e55dd3ab51075f448e9aa59186e"
@@ -37,5 +37,21 @@ public struct WorkspaceParameters: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.minCorner = try Vector3(from: decoder)
         self.maxCorner = try Vector3(from: decoder)
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/WorkspaceParameters"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "min_corner", type: .message(Vector3.self)),
+        ROS2Field(name: "max_corner", type: .message(Vector3.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(minCorner)
+        case 2: return .message(maxCorner)
+        default: return nil
+        }
     }
 }

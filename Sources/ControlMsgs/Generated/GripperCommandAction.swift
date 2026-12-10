@@ -22,7 +22,7 @@ public enum GripperCommandAction: ROS2Action {
         getResultServiceTypeHash: "RIHS01_7e60a7606063d4a2728d21badac099e68b734a196ac3ab42d1d4c668eb0bb3cd"
     )
 
-    public struct Goal: CDRCodable, Equatable, Sendable {
+    public struct Goal: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var command: GripperCommand
 
         public init(command: GripperCommand = GripperCommand()) {
@@ -36,9 +36,21 @@ public enum GripperCommandAction: ROS2Action {
         public init(from decoder: CDRDecoder) throws {
             self.command = try GripperCommand(from: decoder)
         }
+
+        public static let rosTypeName = "control_msgs/action/GripperCommand_Goal"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "command", type: .message(GripperCommand.self))
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .message(command)
+            default: return nil
+            }
+        }
     }
 
-    public struct Result: CDRCodable, Equatable, Sendable {
+    public struct Result: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var position: Double
         public var effort: Double
         public var stalled: Bool
@@ -69,9 +81,27 @@ public enum GripperCommandAction: ROS2Action {
             self.stalled = try decoder.readBool()
             self.reachedGoal = try decoder.readBool()
         }
+
+        public static let rosTypeName = "control_msgs/action/GripperCommand_Result"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "position", type: .float64),
+            ROS2Field(name: "effort", type: .float64),
+            ROS2Field(name: "stalled", type: .bool),
+            ROS2Field(name: "reached_goal", type: .bool),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .float(position)
+            case 1: return .float(effort)
+            case 2: return .bool(stalled)
+            case 3: return .bool(reachedGoal)
+            default: return nil
+            }
+        }
     }
 
-    public struct Feedback: CDRCodable, Equatable, Sendable {
+    public struct Feedback: CDRCodable, ROS2DescribedMessage, Equatable, Sendable {
         public var position: Double
         public var effort: Double
         public var stalled: Bool
@@ -101,12 +131,30 @@ public enum GripperCommandAction: ROS2Action {
             self.effort = try decoder.readFloat64()
             self.stalled = try decoder.readBool()
             self.reachedGoal = try decoder.readBool()
+        }
+
+        public static let rosTypeName = "control_msgs/action/GripperCommand_Feedback"
+        public static let fields: [ROS2Field] = [
+            ROS2Field(name: "position", type: .float64),
+            ROS2Field(name: "effort", type: .float64),
+            ROS2Field(name: "stalled", type: .bool),
+            ROS2Field(name: "reached_goal", type: .bool),
+        ]
+
+        public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+            switch index {
+            case 0: return .float(position)
+            case 1: return .float(effort)
+            case 2: return .bool(stalled)
+            case 3: return .bool(reachedGoal)
+            default: return nil
+            }
         }
     }
 }
 
 /// control_msgs/action/GripperCommand_SendGoal_Request
-public struct GripperCommand_SendGoal_Request: ROS2Message, Equatable, Sendable {
+public struct GripperCommand_SendGoal_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "control_msgs/action/GripperCommand_SendGoal_Request",
         typeHash: "RIHS01_1b869b7b4042272dc0f8ed65468c4e57c9e532ea5e53ce74fda0767eefbfa983"
@@ -132,10 +180,24 @@ public struct GripperCommand_SendGoal_Request: ROS2Message, Equatable, Sendable 
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.goal = try GripperCommandAction.Goal(from: decoder)
     }
+
+    public static let rosTypeName = "control_msgs/action/GripperCommand_SendGoal_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "goal", type: .message(GripperCommandAction.Goal.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(goal)
+        default: return nil
+        }
+    }
 }
 
 /// control_msgs/action/GripperCommand_SendGoal_Response
-public struct GripperCommand_SendGoal_Response: ROS2Message, Equatable, Sendable {
+public struct GripperCommand_SendGoal_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "control_msgs/action/GripperCommand_SendGoal_Response",
         typeHash: "RIHS01_0c8dda5e9d39ab5e3162b66e79b292a4258659ddfcf8722d39463f718b6c59bc"
@@ -161,10 +223,24 @@ public struct GripperCommand_SendGoal_Response: ROS2Message, Equatable, Sendable
         self.accepted = try decoder.readBool()
         self.stamp = try Time(from: decoder)
     }
+
+    public static let rosTypeName = "control_msgs/action/GripperCommand_SendGoal_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "accepted", type: .bool),
+        ROS2Field(name: "stamp", type: .message(Time.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .bool(accepted)
+        case 1: return .message(stamp)
+        default: return nil
+        }
+    }
 }
 
 /// control_msgs/action/GripperCommand_GetResult_Request
-public struct GripperCommand_GetResult_Request: ROS2Message, Equatable, Sendable {
+public struct GripperCommand_GetResult_Request: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "control_msgs/action/GripperCommand_GetResult_Request",
         typeHash: "RIHS01_1a3308da3acbc62cd8a3c823de80ba9e5f9b6bb6f6056d1ad6b29f5f285f97ae"
@@ -183,10 +259,22 @@ public struct GripperCommand_GetResult_Request: ROS2Message, Equatable, Sendable
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
     }
+
+    public static let rosTypeName = "control_msgs/action/GripperCommand_GetResult_Request"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        default: return nil
+        }
+    }
 }
 
 /// control_msgs/action/GripperCommand_GetResult_Response
-public struct GripperCommand_GetResult_Response: ROS2Message, Equatable, Sendable {
+public struct GripperCommand_GetResult_Response: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "control_msgs/action/GripperCommand_GetResult_Response",
         typeHash: "RIHS01_32ed5e1b5906767a3e9914dca4c4aed22529918f6c2360e6fb382363d4df4b45"
@@ -212,10 +300,24 @@ public struct GripperCommand_GetResult_Response: ROS2Message, Equatable, Sendabl
         self.status = try decoder.readInt8()
         self.result = try GripperCommandAction.Result(from: decoder)
     }
+
+    public static let rosTypeName = "control_msgs/action/GripperCommand_GetResult_Response"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "status", type: .int8),
+        ROS2Field(name: "result", type: .message(GripperCommandAction.Result.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(status))
+        case 1: return .message(result)
+        default: return nil
+        }
+    }
 }
 
 /// control_msgs/action/GripperCommand_FeedbackMessage
-public struct GripperCommand_FeedbackMessage: ROS2Message, Equatable, Sendable {
+public struct GripperCommand_FeedbackMessage: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "control_msgs/action/GripperCommand_FeedbackMessage",
         typeHash: "RIHS01_392ff03fcd872f9dc2405cbeb2897fcf011ad9998458b6aa85c603b8a49e431d"
@@ -240,5 +342,19 @@ public struct GripperCommand_FeedbackMessage: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.goalId = try UniqueIdentifierUUID(from: decoder)
         self.feedback = try GripperCommandAction.Feedback(from: decoder)
+    }
+
+    public static let rosTypeName = "control_msgs/action/GripperCommand_FeedbackMessage"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "goal_id", type: .message(UniqueIdentifierUUID.self)),
+        ROS2Field(name: "feedback", type: .message(GripperCommandAction.Feedback.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(goalId)
+        case 1: return .message(feedback)
+        default: return nil
+        }
     }
 }

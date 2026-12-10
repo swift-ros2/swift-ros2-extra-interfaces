@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/VisibilityConstraint
-public struct VisibilityConstraint: ROS2Message, Equatable, Sendable {
+public struct VisibilityConstraint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/VisibilityConstraint",
         typeHash: "RIHS01_2b479935307de421623221520ee5d9ffab494af7f4b1945114fc7e4831856c75"
@@ -68,5 +68,36 @@ public struct VisibilityConstraint: ROS2Message, Equatable, Sendable {
         self.maxRangeAngle = try decoder.readFloat64()
         self.sensorViewDirection = try decoder.readUInt8()
         self.weight = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/VisibilityConstraint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "target_radius", type: .float64),
+        ROS2Field(name: "target_pose", type: .message(PoseStamped.self)),
+        ROS2Field(name: "cone_sides", type: .int32),
+        ROS2Field(name: "sensor_pose", type: .message(PoseStamped.self)),
+        ROS2Field(name: "max_view_angle", type: .float64),
+        ROS2Field(name: "max_range_angle", type: .float64),
+        ROS2Field(name: "sensor_view_direction", type: .uint8),
+        ROS2Field(name: "weight", type: .float64),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "SENSOR_Z", type: .uint8, value: "0"),
+        ROS2Constant(name: "SENSOR_Y", type: .uint8, value: "1"),
+        ROS2Constant(name: "SENSOR_X", type: .uint8, value: "2"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(targetRadius)
+        case 1: return .message(targetPose)
+        case 2: return .int(Int64(coneSides))
+        case 3: return .message(sensorPose)
+        case 4: return .float(maxViewAngle)
+        case 5: return .float(maxRangeAngle)
+        case 6: return .uint(UInt64(sensorViewDirection))
+        case 7: return .float(weight)
+        default: return nil
+        }
     }
 }

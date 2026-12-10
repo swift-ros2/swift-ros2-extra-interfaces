@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// octomap_msgs/msg/OctomapWithPose
-public struct OctomapWithPose: ROS2Message, Equatable, Sendable {
+public struct OctomapWithPose: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "octomap_msgs/msg/OctomapWithPose",
         typeHash: "RIHS01_e65f8760aa96a2acef86b6d206175cfc78420082b6159dd3fa6ebf93f5f81979"
@@ -37,5 +37,21 @@ public struct OctomapWithPose: ROS2Message, Equatable, Sendable {
         self.header = try Header(from: decoder)
         self.origin = try Pose(from: decoder)
         self.octomap = try Octomap(from: decoder)
+    }
+
+    public static let rosTypeName = "octomap_msgs/msg/OctomapWithPose"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "origin", type: .message(Pose.self)),
+        ROS2Field(name: "octomap", type: .message(Octomap.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(origin)
+        case 2: return .message(octomap)
+        default: return nil
+        }
     }
 }

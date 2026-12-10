@@ -6,7 +6,7 @@ import SwiftROS2Messages
 import TrajectoryMsgs
 
 /// moveit_msgs/msg/AttachedCollisionObject
-public struct AttachedCollisionObject: ROS2Message, Equatable, Sendable {
+public struct AttachedCollisionObject: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/AttachedCollisionObject",
         typeHash: "RIHS01_7fdfe7951a33a857f20fc42c9ed410a38d06dd0c209ac774ecea746dc487dc41"
@@ -57,5 +57,25 @@ public struct AttachedCollisionObject: ROS2Message, Equatable, Sendable {
         }
         self.detachPosture = try JointTrajectory(from: decoder)
         self.weight = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/AttachedCollisionObject"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "link_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "object", type: .message(CollisionObject.self)),
+        ROS2Field(name: "touch_links", type: .sequence(.string(maxLength: nil), maxLength: nil)),
+        ROS2Field(name: "detach_posture", type: .message(JointTrajectory.self)),
+        ROS2Field(name: "weight", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(linkName)
+        case 1: return .message(object)
+        case 2: return .array(ROS2ArrayValue(touchLinks))
+        case 3: return .message(detachPosture)
+        case 4: return .float(weight)
+        default: return nil
+        }
     }
 }

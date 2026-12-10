@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/RobotState
-public struct RobotState: ROS2Message, Equatable, Sendable {
+public struct RobotState: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/RobotState",
         typeHash: "RIHS01_7c516dc15713e545cb2836c5ca745fbdcfcc10de4855a41c83e6b4bf1afc3f83"
@@ -52,5 +52,26 @@ public struct RobotState: ROS2Message, Equatable, Sendable {
             self.attachedCollisionObjects = out
         }
         self.isDiff = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/RobotState"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "joint_state", type: .message(JointState.self)),
+        ROS2Field(name: "multi_dof_joint_state", type: .message(MultiDOFJointState.self)),
+        ROS2Field(
+            name: "attached_collision_objects",
+            type: .sequence(.message(AttachedCollisionObject.self), maxLength: nil)
+        ),
+        ROS2Field(name: "is_diff", type: .bool),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(jointState)
+        case 1: return .message(multiDofJointState)
+        case 2: return .array(ROS2ArrayValue(attachedCollisionObjects))
+        case 3: return .bool(isDiff)
+        default: return nil
+        }
     }
 }

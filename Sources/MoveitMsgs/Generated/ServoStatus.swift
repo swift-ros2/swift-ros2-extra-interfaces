@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/ServoStatus
-public struct ServoStatus: ROS2Message, Equatable, Sendable {
+public struct ServoStatus: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/ServoStatus",
         typeHash: "RIHS01_882a75f7648d6f8a9bf528e4787f51c58f2d5d88b702e450443d99f270e6936b"
@@ -47,5 +47,29 @@ public struct ServoStatus: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.code = try decoder.readInt8()
         self.message = try decoder.readString()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/ServoStatus"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "code", type: .int8),
+        ROS2Field(name: "message", type: .string(maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "INVALID", type: .int8, value: "-1"),
+        ROS2Constant(name: "NO_WARNING", type: .int8, value: "0"),
+        ROS2Constant(name: "DECELERATE_FOR_APPROACHING_SINGULARITY", type: .int8, value: "1"),
+        ROS2Constant(name: "HALT_FOR_SINGULARITY", type: .int8, value: "2"),
+        ROS2Constant(name: "DECELERATE_FOR_LEAVING_SINGULARITY", type: .int8, value: "3"),
+        ROS2Constant(name: "DECELERATE_FOR_COLLISION", type: .int8, value: "4"),
+        ROS2Constant(name: "HALT_FOR_COLLISION", type: .int8, value: "5"),
+        ROS2Constant(name: "JOINT_BOUND", type: .int8, value: "6"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(code))
+        case 1: return .string(message)
+        default: return nil
+        }
     }
 }

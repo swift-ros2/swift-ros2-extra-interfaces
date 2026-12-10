@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/MotionPlanRequest
-public struct MotionPlanRequest: ROS2Message, Equatable, Sendable {
+public struct MotionPlanRequest: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static func typeInfo(for distro: ROS2Distro) -> ROS2MessageTypeInfo {
         let typeHash: String?
         if !distro.supportsTypeHash {
@@ -140,6 +140,48 @@ public struct MotionPlanRequest: ROS2Message, Equatable, Sendable {
             self.smoothnessLevel = try decoder.readFloat64()
         } else {
             self.smoothnessLevel = 0.0
+        }
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/MotionPlanRequest"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "workspace_parameters", type: .message(WorkspaceParameters.self)),
+        ROS2Field(name: "start_state", type: .message(RobotState.self)),
+        ROS2Field(name: "goal_constraints", type: .sequence(.message(Constraints.self), maxLength: nil)),
+        ROS2Field(name: "path_constraints", type: .message(Constraints.self)),
+        ROS2Field(name: "trajectory_constraints", type: .message(TrajectoryConstraints.self)),
+        ROS2Field(name: "reference_trajectories", type: .sequence(.message(GenericTrajectory.self), maxLength: nil)),
+        ROS2Field(name: "pipeline_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "planner_id", type: .string(maxLength: nil)),
+        ROS2Field(name: "group_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "num_planning_attempts", type: .int32),
+        ROS2Field(name: "allowed_planning_time", type: .float64),
+        ROS2Field(name: "max_velocity_scaling_factor", type: .float64),
+        ROS2Field(name: "max_acceleration_scaling_factor", type: .float64),
+        ROS2Field(name: "cartesian_speed_limited_link", type: .string(maxLength: nil)),
+        ROS2Field(name: "max_cartesian_speed", type: .float64),
+        ROS2Field(name: "smoothness_level", type: .float64, since: .lyrical),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(workspaceParameters)
+        case 1: return .message(startState)
+        case 2: return .array(ROS2ArrayValue(goalConstraints))
+        case 3: return .message(pathConstraints)
+        case 4: return .message(trajectoryConstraints)
+        case 5: return .array(ROS2ArrayValue(referenceTrajectories))
+        case 6: return .string(pipelineId)
+        case 7: return .string(plannerId)
+        case 8: return .string(groupName)
+        case 9: return .int(Int64(numPlanningAttempts))
+        case 10: return .float(allowedPlanningTime)
+        case 11: return .float(maxVelocityScalingFactor)
+        case 12: return .float(maxAccelerationScalingFactor)
+        case 13: return .string(cartesianSpeedLimitedLink)
+        case 14: return .float(maxCartesianSpeed)
+        case 15: return .float(smoothnessLevel)
+        default: return nil
         }
     }
 }

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/LinkScale
-public struct LinkScale: ROS2Message, Equatable, Sendable {
+public struct LinkScale: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/LinkScale",
         typeHash: "RIHS01_4666a0685f26365ccf4c9bfed0b14c654604fa0564be65c221d8d54fdc7a0f83"
@@ -30,5 +30,19 @@ public struct LinkScale: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.linkName = try decoder.readString()
         self.scale = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/LinkScale"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "link_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "scale", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(linkName)
+        case 1: return .float(scale)
+        default: return nil
+        }
     }
 }

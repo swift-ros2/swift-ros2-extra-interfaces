@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/LinkPadding
-public struct LinkPadding: ROS2Message, Equatable, Sendable {
+public struct LinkPadding: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/LinkPadding",
         typeHash: "RIHS01_864762d9e19f758b0385427f75691374cae830495727c96405f2bad0eb20c766"
@@ -30,5 +30,19 @@ public struct LinkPadding: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.linkName = try decoder.readString()
         self.padding = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/LinkPadding"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "link_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "padding", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(linkName)
+        case 1: return .float(padding)
+        default: return nil
+        }
     }
 }
