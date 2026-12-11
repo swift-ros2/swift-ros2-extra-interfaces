@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-10
 
-Requires swift-ros2-rosidl 1.3.0 and swift-ros2-common-interfaces 1.1.0, and is regenerated with
-rosidl 1.3.0.
+Every generated type describes itself (its ROS fields, constants and `ros2msg` definition) and
+each package with messages lists them, and arrays of numbers are encoded and decoded in one pass.
+It needs swift-ros2-rosidl 1.3.0 (`from: "1.3.0"`) and swift-ros2-common-interfaces 1.1.0
+(`from: "1.1.0"`) and is regenerated with rosidl 1.3.0 (#16); the wire bytes and the type hashes
+do not change.
 
 ### Added
 
