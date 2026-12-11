@@ -14,7 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swift-ros2/swift-ros2-common-interfaces.git",
       "state" : {
-        "revision" : "2c8447bfd11a5bedd159e96c3331e3b0a3630ed9"
+        "revision" : "0d21bbe64dd170d22ad21b32636e2435f4ba0d5d",
+        "version" : "1.1.0"
       }
     },
     {
@@ -22,7 +23,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swift-ros2/swift-ros2-rosidl.git",
       "state" : {
-        "revision" : "e6a5c5207e231efe8545fee259252164626e246e"
+        "revision" : "c05cb51b295321a3e08082a488598a17493099ec",
+        "version" : "1.3.0"
       }
     }
   ],
