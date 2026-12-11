@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/OrientationConstraint
-public struct OrientationConstraint: ROS2Message, Equatable, Sendable {
+public struct OrientationConstraint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/OrientationConstraint",
         typeHash: "RIHS01_7a1917ac47886eb1fc170317952198b203bb797f07270475a7bbaf692cad2871"
@@ -67,5 +67,35 @@ public struct OrientationConstraint: ROS2Message, Equatable, Sendable {
         self.absoluteZAxisTolerance = try decoder.readFloat64()
         self.parameterization = try decoder.readUInt8()
         self.weight = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/OrientationConstraint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "orientation", type: .message(Quaternion.self)),
+        ROS2Field(name: "link_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "absolute_x_axis_tolerance", type: .float64),
+        ROS2Field(name: "absolute_y_axis_tolerance", type: .float64),
+        ROS2Field(name: "absolute_z_axis_tolerance", type: .float64),
+        ROS2Field(name: "parameterization", type: .uint8),
+        ROS2Field(name: "weight", type: .float64),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "XYZ_EULER_ANGLES", type: .uint8, value: "0"),
+        ROS2Constant(name: "ROTATION_VECTOR", type: .uint8, value: "1"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .message(orientation)
+        case 2: return .string(linkName)
+        case 3: return .float(absoluteXAxisTolerance)
+        case 4: return .float(absoluteYAxisTolerance)
+        case 5: return .float(absoluteZAxisTolerance)
+        case 6: return .uint(UInt64(parameterization))
+        case 7: return .float(weight)
+        default: return nil
+        }
     }
 }

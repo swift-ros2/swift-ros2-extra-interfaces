@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/PlanningSceneWorld
-public struct PlanningSceneWorld: ROS2Message, Equatable, Sendable {
+public struct PlanningSceneWorld: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/PlanningSceneWorld",
         typeHash: "RIHS01_e08e6a4a81ca6b6a6953ac758dadc2c949555093efea6a9a22d9accf62c2c099"
@@ -42,5 +42,19 @@ public struct PlanningSceneWorld: ROS2Message, Equatable, Sendable {
             self.collisionObjects = out
         }
         self.octomap = try OctomapWithPose(from: decoder)
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/PlanningSceneWorld"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "collision_objects", type: .sequence(.message(CollisionObject.self), maxLength: nil)),
+        ROS2Field(name: "octomap", type: .message(OctomapWithPose.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(collisionObjects))
+        case 1: return .message(octomap)
+        default: return nil
+        }
     }
 }

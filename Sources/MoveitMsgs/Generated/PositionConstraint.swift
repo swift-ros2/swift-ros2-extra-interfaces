@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/PositionConstraint
-public struct PositionConstraint: ROS2Message, Equatable, Sendable {
+public struct PositionConstraint: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/PositionConstraint",
         typeHash: "RIHS01_3758504dabfe337a1a660b29917e3405e5e858fdd6e9976edba04275396523df"
@@ -47,5 +47,25 @@ public struct PositionConstraint: ROS2Message, Equatable, Sendable {
         self.targetPointOffset = try Vector3(from: decoder)
         self.constraintRegion = try BoundingVolume(from: decoder)
         self.weight = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/PositionConstraint"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "link_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "target_point_offset", type: .message(Vector3.self)),
+        ROS2Field(name: "constraint_region", type: .message(BoundingVolume.self)),
+        ROS2Field(name: "weight", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(linkName)
+        case 2: return .message(targetPointOffset)
+        case 3: return .message(constraintRegion)
+        case 4: return .float(weight)
+        default: return nil
+        }
     }
 }

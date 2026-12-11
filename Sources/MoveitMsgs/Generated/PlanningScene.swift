@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/PlanningScene
-public struct PlanningScene: ROS2Message, Equatable, Sendable {
+public struct PlanningScene: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/PlanningScene",
         typeHash: "RIHS01_0f58540ad5eab4b9ea827d53b763c793d8cabd202b3b301fcee25afa4ce1bd80"
@@ -115,5 +115,35 @@ public struct PlanningScene: ROS2Message, Equatable, Sendable {
         }
         self.world = try PlanningSceneWorld(from: decoder)
         self.isDiff = try decoder.readBool()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/PlanningScene"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "robot_state", type: .message(RobotState.self)),
+        ROS2Field(name: "robot_model_name", type: .string(maxLength: nil)),
+        ROS2Field(name: "fixed_frame_transforms", type: .sequence(.message(TransformStamped.self), maxLength: nil)),
+        ROS2Field(name: "allowed_collision_matrix", type: .message(AllowedCollisionMatrix.self)),
+        ROS2Field(name: "link_padding", type: .sequence(.message(LinkPadding.self), maxLength: nil)),
+        ROS2Field(name: "link_scale", type: .sequence(.message(LinkScale.self), maxLength: nil)),
+        ROS2Field(name: "object_colors", type: .sequence(.message(ObjectColor.self), maxLength: nil)),
+        ROS2Field(name: "world", type: .message(PlanningSceneWorld.self)),
+        ROS2Field(name: "is_diff", type: .bool),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(name)
+        case 1: return .message(robotState)
+        case 2: return .string(robotModelName)
+        case 3: return .array(ROS2ArrayValue(fixedFrameTransforms))
+        case 4: return .message(allowedCollisionMatrix)
+        case 5: return .array(ROS2ArrayValue(linkPadding))
+        case 6: return .array(ROS2ArrayValue(linkScale))
+        case 7: return .array(ROS2ArrayValue(objectColors))
+        case 8: return .message(world)
+        case 9: return .bool(isDiff)
+        default: return nil
+        }
     }
 }

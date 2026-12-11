@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/TrajectoryConstraints
-public struct TrajectoryConstraints: ROS2Message, Equatable, Sendable {
+public struct TrajectoryConstraints: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/TrajectoryConstraints",
         typeHash: "RIHS01_4975a7925aa917c5af450713fcb8bdbc19c666d0c336a5f27056733bf8fc65f8"
@@ -33,6 +33,18 @@ public struct TrajectoryConstraints: ROS2Message, Equatable, Sendable {
                 out.append(try Constraints(from: decoder))
             }
             self.constraints = out
+        }
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/TrajectoryConstraints"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "constraints", type: .sequence(.message(Constraints.self), maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(constraints))
+        default: return nil
         }
     }
 }

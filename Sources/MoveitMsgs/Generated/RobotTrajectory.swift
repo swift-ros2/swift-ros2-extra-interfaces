@@ -6,7 +6,7 @@ import SwiftROS2Messages
 import TrajectoryMsgs
 
 /// moveit_msgs/msg/RobotTrajectory
-public struct RobotTrajectory: ROS2Message, Equatable, Sendable {
+public struct RobotTrajectory: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/RobotTrajectory",
         typeHash: "RIHS01_af1dc87fb94d13e5f233e9c210d2662fa06143a8b3c6aec47c57ad45074fcce8"
@@ -31,5 +31,19 @@ public struct RobotTrajectory: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.jointTrajectory = try JointTrajectory(from: decoder)
         self.multiDofJointTrajectory = try MultiDOFJointTrajectory(from: decoder)
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/RobotTrajectory"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "joint_trajectory", type: .message(JointTrajectory.self)),
+        ROS2Field(name: "multi_dof_joint_trajectory", type: .message(MultiDOFJointTrajectory.self)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(jointTrajectory)
+        case 1: return .message(multiDofJointTrajectory)
+        default: return nil
+        }
     }
 }

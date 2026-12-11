@@ -48,6 +48,11 @@ Humble's `moveit_msgs` 2.2.3 has neither, and `MoveGroupAction` is generated for
 distributions. Rolling uses the Lyrical definitions. There is no umbrella product: add each
 module you use separately.
 
+Every message type, request, response and action part conforms to swift-ros2-rosidl's
+`ROS2DescribedMessage` (fields by ROS name, values without reflection, the `ros2msg`
+definition), and each module with messages has `<Module>MessageTypes.all`, its message types by
+ROS type name (`MoveitMsgsMessageTypes.all`).
+
 There are no hand-written helpers; the generated constants are the API:
 
 - `ServoCommandTypeRequest.JOINT_JOG` / `TWIST` / `POSE` are 0 / 1 / 2.

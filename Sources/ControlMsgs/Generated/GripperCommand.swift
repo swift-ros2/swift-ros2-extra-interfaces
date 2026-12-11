@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// control_msgs/msg/GripperCommand
-public struct GripperCommand: ROS2Message, Equatable, Sendable {
+public struct GripperCommand: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "control_msgs/msg/GripperCommand",
         typeHash: "RIHS01_57eb8f326c9889ca8bb34ead82cc94cc09bf6bc5c3b6c09546dca3a00b589890"
@@ -30,5 +30,19 @@ public struct GripperCommand: ROS2Message, Equatable, Sendable {
     public init(from decoder: CDRDecoder) throws {
         self.position = try decoder.readFloat64()
         self.maxEffort = try decoder.readFloat64()
+    }
+
+    public static let rosTypeName = "control_msgs/msg/GripperCommand"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "position", type: .float64),
+        ROS2Field(name: "max_effort", type: .float64),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .float(position)
+        case 1: return .float(maxEffort)
+        default: return nil
+        }
     }
 }

@@ -7,7 +7,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/BoundingVolume
-public struct BoundingVolume: ROS2Message, Equatable, Sendable {
+public struct BoundingVolume: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/BoundingVolume",
         typeHash: "RIHS01_00bb0df2edac637497dedf1778d8f217187c8d9d10f41dcfccc4d8578123ef13"
@@ -85,6 +85,24 @@ public struct BoundingVolume: ROS2Message, Equatable, Sendable {
                 out.append(try Pose(from: decoder))
             }
             self.meshPoses = out
+        }
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/BoundingVolume"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "primitives", type: .sequence(.message(SolidPrimitive.self), maxLength: nil)),
+        ROS2Field(name: "primitive_poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+        ROS2Field(name: "meshes", type: .sequence(.message(Mesh.self), maxLength: nil)),
+        ROS2Field(name: "mesh_poses", type: .sequence(.message(Pose.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(primitives))
+        case 1: return .array(ROS2ArrayValue(primitivePoses))
+        case 2: return .array(ROS2ArrayValue(meshes))
+        case 3: return .array(ROS2ArrayValue(meshPoses))
+        default: return nil
         }
     }
 }

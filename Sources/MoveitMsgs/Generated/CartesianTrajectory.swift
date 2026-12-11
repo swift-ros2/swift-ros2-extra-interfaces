@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/CartesianTrajectory
-public struct CartesianTrajectory: ROS2Message, Equatable, Sendable {
+public struct CartesianTrajectory: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/CartesianTrajectory",
         typeHash: "RIHS01_30452179003246bb9264a44854a4b720c882f63638da8da0a9afed4f565c748d"
@@ -46,6 +46,22 @@ public struct CartesianTrajectory: ROS2Message, Equatable, Sendable {
                 out.append(try CartesianTrajectoryPoint(from: decoder))
             }
             self.points = out
+        }
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/CartesianTrajectory"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "tracked_frame", type: .string(maxLength: nil)),
+        ROS2Field(name: "points", type: .sequence(.message(CartesianTrajectoryPoint.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .string(trackedFrame)
+        case 2: return .array(ROS2ArrayValue(points))
+        default: return nil
         }
     }
 }

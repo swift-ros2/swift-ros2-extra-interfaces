@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/MoveItErrorCodes
-public struct MoveItErrorCodes: ROS2Message, Equatable, Sendable {
+public struct MoveItErrorCodes: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/MoveItErrorCodes",
         typeHash: "RIHS01_dcda8a9950cf6dd6ac221c2c0d2509f52f136afa0403dd19beacdf07e83e4a07"
@@ -98,5 +98,54 @@ public struct MoveItErrorCodes: ROS2Message, Equatable, Sendable {
         self.val = try decoder.readInt32()
         self.message = try decoder.readString()
         self.source = try decoder.readString()
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/MoveItErrorCodes"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "val", type: .int32),
+        ROS2Field(name: "message", type: .string(maxLength: nil)),
+        ROS2Field(name: "source", type: .string(maxLength: nil)),
+    ]
+    public static let constants: [ROS2Constant] = [
+        ROS2Constant(name: "SUCCESS", type: .int32, value: "1"),
+        ROS2Constant(name: "UNDEFINED", type: .int32, value: "0"),
+        ROS2Constant(name: "FAILURE", type: .int32, value: "99999"),
+        ROS2Constant(name: "PLANNING_FAILED", type: .int32, value: "-1"),
+        ROS2Constant(name: "INVALID_MOTION_PLAN", type: .int32, value: "-2"),
+        ROS2Constant(name: "MOTION_PLAN_INVALIDATED_BY_ENVIRONMENT_CHANGE", type: .int32, value: "-3"),
+        ROS2Constant(name: "CONTROL_FAILED", type: .int32, value: "-4"),
+        ROS2Constant(name: "UNABLE_TO_AQUIRE_SENSOR_DATA", type: .int32, value: "-5"),
+        ROS2Constant(name: "TIMED_OUT", type: .int32, value: "-6"),
+        ROS2Constant(name: "PREEMPTED", type: .int32, value: "-7"),
+        ROS2Constant(name: "START_STATE_IN_COLLISION", type: .int32, value: "-10"),
+        ROS2Constant(name: "START_STATE_VIOLATES_PATH_CONSTRAINTS", type: .int32, value: "-11"),
+        ROS2Constant(name: "START_STATE_INVALID", type: .int32, value: "-26"),
+        ROS2Constant(name: "GOAL_IN_COLLISION", type: .int32, value: "-12"),
+        ROS2Constant(name: "GOAL_VIOLATES_PATH_CONSTRAINTS", type: .int32, value: "-13"),
+        ROS2Constant(name: "GOAL_CONSTRAINTS_VIOLATED", type: .int32, value: "-14"),
+        ROS2Constant(name: "GOAL_STATE_INVALID", type: .int32, value: "-27"),
+        ROS2Constant(name: "UNRECOGNIZED_GOAL_TYPE", type: .int32, value: "-28"),
+        ROS2Constant(name: "INVALID_GROUP_NAME", type: .int32, value: "-15"),
+        ROS2Constant(name: "INVALID_GOAL_CONSTRAINTS", type: .int32, value: "-16"),
+        ROS2Constant(name: "INVALID_ROBOT_STATE", type: .int32, value: "-17"),
+        ROS2Constant(name: "INVALID_LINK_NAME", type: .int32, value: "-18"),
+        ROS2Constant(name: "INVALID_OBJECT_NAME", type: .int32, value: "-19"),
+        ROS2Constant(name: "FRAME_TRANSFORM_FAILURE", type: .int32, value: "-21"),
+        ROS2Constant(name: "COLLISION_CHECKING_UNAVAILABLE", type: .int32, value: "-22"),
+        ROS2Constant(name: "ROBOT_STATE_STALE", type: .int32, value: "-23"),
+        ROS2Constant(name: "SENSOR_INFO_STALE", type: .int32, value: "-24"),
+        ROS2Constant(name: "COMMUNICATION_FAILURE", type: .int32, value: "-25"),
+        ROS2Constant(name: "CRASH", type: .int32, value: "-29"),
+        ROS2Constant(name: "ABORT", type: .int32, value: "-30"),
+        ROS2Constant(name: "NO_IK_SOLUTION", type: .int32, value: "-31"),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .int(Int64(val))
+        case 1: return .string(message)
+        case 2: return .string(source)
+        default: return nil
+        }
     }
 }

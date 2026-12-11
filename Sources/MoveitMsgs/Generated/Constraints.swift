@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/Constraints
-public struct Constraints: ROS2Message, Equatable, Sendable {
+public struct Constraints: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/Constraints",
         typeHash: "RIHS01_71718200459ae8fecdc4f2c9631215f7eba5ff686c701a32e231ba8b11b3592b"
@@ -88,6 +88,29 @@ public struct Constraints: ROS2Message, Equatable, Sendable {
                 out.append(try VisibilityConstraint(from: decoder))
             }
             self.visibilityConstraints = out
+        }
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/Constraints"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "name", type: .string(maxLength: nil)),
+        ROS2Field(name: "joint_constraints", type: .sequence(.message(JointConstraint.self), maxLength: nil)),
+        ROS2Field(name: "position_constraints", type: .sequence(.message(PositionConstraint.self), maxLength: nil)),
+        ROS2Field(
+            name: "orientation_constraints",
+            type: .sequence(.message(OrientationConstraint.self), maxLength: nil)
+        ),
+        ROS2Field(name: "visibility_constraints", type: .sequence(.message(VisibilityConstraint.self), maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .string(name)
+        case 1: return .array(ROS2ArrayValue(jointConstraints))
+        case 2: return .array(ROS2ArrayValue(positionConstraints))
+        case 3: return .array(ROS2ArrayValue(orientationConstraints))
+        case 4: return .array(ROS2ArrayValue(visibilityConstraints))
+        default: return nil
         }
     }
 }

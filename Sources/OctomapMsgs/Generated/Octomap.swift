@@ -6,7 +6,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// octomap_msgs/msg/Octomap
-public struct Octomap: ROS2Message, Equatable, Sendable {
+public struct Octomap: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "octomap_msgs/msg/Octomap",
         typeHash: "RIHS01_9891a19a05b70ec20aa8f45db3f8300b9ab80afff32c61c549d25087da9625b0"
@@ -38,9 +38,7 @@ public struct Octomap: ROS2Message, Equatable, Sendable {
         encoder.writeString(id)
         encoder.writeFloat64(resolution)
         encoder.writeUInt32(UInt32(data.count))
-        for v in data {
-            encoder.writeInt8(v)
-        }
+        encoder.writeInt8Array(data)
     }
 
     public init(from decoder: CDRDecoder) throws {
@@ -48,14 +46,26 @@ public struct Octomap: ROS2Message, Equatable, Sendable {
         self.binary = try decoder.readBool()
         self.id = try decoder.readString()
         self.resolution = try decoder.readFloat64()
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Int8] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readInt8())
-            }
-            self.data = out
+        self.data = try decoder.readInt8Array(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "octomap_msgs/msg/Octomap"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "header", type: .message(Header.self)),
+        ROS2Field(name: "binary", type: .bool),
+        ROS2Field(name: "id", type: .string(maxLength: nil)),
+        ROS2Field(name: "resolution", type: .float64),
+        ROS2Field(name: "data", type: .sequence(.int8, maxLength: nil)),
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .message(header)
+        case 1: return .bool(binary)
+        case 2: return .string(id)
+        case 3: return .float(resolution)
+        case 4: return .array(ROS2ArrayValue(data))
+        default: return nil
         }
     }
 }

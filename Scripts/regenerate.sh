@@ -10,7 +10,7 @@ OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
 # swift-ros2-gen is a dependency's executable product: `swift run` builds and runs it
 # (`swift build --product` only takes this package's own products).
-swift run -c release swift-ros2-gen "${ARGS[@]}" --output "$OUT/types" --emit-oracle-samples "$OUT/samples"
+swift run -c release swift-ros2-gen "${ARGS[@]}" --emit-type-lists --output "$OUT/types" --emit-oracle-samples "$OUT/samples"
 for dir in "$OUT"/types/*/; do
   module=$(basename "$dir")
   rm -rf "Sources/$module/Generated"

@@ -5,7 +5,7 @@ import SwiftROS2CDR
 import SwiftROS2Messages
 
 /// moveit_msgs/msg/AllowedCollisionEntry
-public struct AllowedCollisionEntry: ROS2Message, Equatable, Sendable {
+public struct AllowedCollisionEntry: ROS2Message, ROS2DescribedMessage, Equatable, Sendable {
     public static let typeInfo = ROS2MessageTypeInfo(
         typeName: "moveit_msgs/msg/AllowedCollisionEntry",
         typeHash: "RIHS01_eeb7cc3f1bfdb8c778aa7454ae90037c2749dab3ca0abdfe3dad2ae8723977db"
@@ -19,20 +19,22 @@ public struct AllowedCollisionEntry: ROS2Message, Equatable, Sendable {
 
     public func encode(to encoder: CDREncoder) throws {
         encoder.writeUInt32(UInt32(enabled.count))
-        for v in enabled {
-            encoder.writeBool(v)
-        }
+        encoder.writeBoolArray(enabled)
     }
 
     public init(from decoder: CDRDecoder) throws {
-        do {
-            let count = try decoder.readSequenceCount()
-            var out: [Bool] = []
-            out.reserveCapacity(count)
-            for _ in 0..<count {
-                out.append(try decoder.readBool())
-            }
-            self.enabled = out
+        self.enabled = try decoder.readBoolArray(count: decoder.readSequenceCount())
+    }
+
+    public static let rosTypeName = "moveit_msgs/msg/AllowedCollisionEntry"
+    public static let fields: [ROS2Field] = [
+        ROS2Field(name: "enabled", type: .sequence(.bool, maxLength: nil))
+    ]
+
+    public func value(ofFieldAt index: Int) -> ROS2FieldValue? {
+        switch index {
+        case 0: return .array(ROS2ArrayValue(enabled))
+        default: return nil
         }
     }
 }
