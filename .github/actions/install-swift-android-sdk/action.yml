@@ -8,7 +8,7 @@ description: >-
 
 inputs:
   sdk-url:
-    description: Full https URL of the .artifactbundle.tar.gz from swift.org/install/android.
+    description: Full https URL of the .artifactbundle.tar.gz from the swift.org Android SDK getting-started page.
     required: true
   sdk-checksum:
     description: SHA-256 hex string of the bundle, from the same page.
@@ -27,9 +27,7 @@ runs:
         SDK_CHECKSUM: ${{ inputs.sdk-checksum }}
       run: |
         if [[ -z "$SDK_URL" || -z "$SDK_CHECKSUM" ]]; then
-          # In the swift-ros2 org these are organization variables, which reach a repository only
-          # when their visibility includes it.
-          echo "::error::Actions variables SWIFT_ANDROID_SDK_URL and SWIFT_ANDROID_SDK_CHECKSUM must both be visible to this repository: set them, or include this repository in their visibility, at github.com/organizations/swift-ros2/settings/variables/actions (or set them as repository variables)."
+          echo "::error::the sdk-url and sdk-checksum inputs must both be set."
           exit 1
         fi
 
