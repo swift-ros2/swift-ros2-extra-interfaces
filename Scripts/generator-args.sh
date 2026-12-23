@@ -10,6 +10,11 @@ set -euo pipefail
 # generator parses only these files, so the rest of each package is never read. No stem may
 # exist in two packages.
 #   control_msgs:            GripperCommand (message and action)
+#   map_msgs:                OccupancyGridUpdate, PointCloud2Update, ProjectedMap, ProjectedMapInfo
+#                            and the services GetMapROI, GetPointMap, GetPointMapROI,
+#                            ProjectedMapsInfo and SetMapProjections. Not its SaveMap service:
+#                            nav2_msgs and moveit_msgs have a SaveMap.srv too, and the stem would
+#                            emit all three
 #   moveit_msgs:             ServoCommandType, ServoStatus, the MoveGroup action and every
 #                            moveit_msgs message it reaches
 #   nav2_msgs:               NavigateToPose (action); ParticleCloud and the Particle it holds
@@ -24,15 +29,20 @@ TYPES+=",PlanningScene,PlanningSceneWorld,PositionConstraint,RobotState,RobotTra
 TYPES+=",TrajectoryConstraints,VisibilityConstraint,WorkspaceParameters"
 TYPES+=",ObjectType,Octomap,OctomapWithPose"
 TYPES+=",NavigateToPose,Particle,ParticleCloud"
-# common_interfaces packages the moveit_msgs and nav2_msgs types reference, transitively. They
-# live in swift-ros2-common-interfaces: referenced and hashed, not emitted here.
-COMMON="std_msgs geometry_msgs sensor_msgs shape_msgs trajectory_msgs"
+TYPES+=",OccupancyGridUpdate,PointCloud2Update,ProjectedMap,ProjectedMapInfo"
+TYPES+=",GetMapROI,GetPointMap,GetPointMapROI,ProjectedMapsInfo,SetMapProjections"
+# common_interfaces packages the map_msgs, moveit_msgs and nav2_msgs types reference, transitively.
+# They live in swift-ros2-common-interfaces: referenced and hashed, not emitted here.
+COMMON="std_msgs geometry_msgs sensor_msgs shape_msgs trajectory_msgs nav_msgs"
 DISTROS=${1:-"humble jazzy kilted lyrical"}
 printf -- '--types\n%s\n' "$TYPES"
 for distro in $DISTROS; do
   src=$distro
   [ "$distro" = rolling ] && src=lyrical
   printf -- '--input\ncontrol_msgs=.idl/control_msgs-%s/control_msgs@%s\n' "$src" "$distro"
+  # map_msgs is the same on Humble to Lyrical (navigation_msgs 2.1.0, 2.4.1, 2.5.0 and 2.6.1), and
+  # Rolling's release is Lyrical's 2.6.1.
+  printf -- '--input\nmap_msgs=.idl/navigation_msgs-%s/map_msgs@%s\n' "$src" "$distro"
   # nav2_msgs NavigateToPose exists on Humble to Lyrical; its result and feedback differ (see the
   # README's Distributions section). Particle and ParticleCloud are the same on all four.
   # navigation2 has no Rolling release, so Rolling reuses the Lyrical sources and has no

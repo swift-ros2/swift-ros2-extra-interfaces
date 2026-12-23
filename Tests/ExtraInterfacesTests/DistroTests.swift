@@ -1,4 +1,5 @@
 import ControlMsgs
+import MapMsgs
 import MoveitMsgs
 import Nav2Msgs
 import ObjectRecognitionMsgs
@@ -260,5 +261,106 @@ final class DistroTests: XCTestCase {
         }
         XCTAssertNil(Particle.typeInfo(for: .humble).typeHash)
         XCTAssertNil(ParticleCloud.typeInfo(for: .humble).typeHash)
+    }
+
+    // MARK: - map_msgs
+
+    /// map_msgs is the same in navigation_msgs 2.1.0, 2.4.1, 2.5.0 and 2.6.1, and the std_msgs,
+    /// sensor_msgs and nav_msgs types its messages hold differ only in constants, which are not
+    /// hashed: one hash on Jazzy, Kilted, Lyrical and Rolling, none on Humble.
+    func testMapMsgsMessagesHaveOneHashOnEveryDistribution() {
+        let messages: [(type: any ROS2MessageType.Type, name: String, hash: String)] = [
+            (
+                OccupancyGridUpdate.self, "map_msgs/msg/OccupancyGridUpdate",
+                "RIHS01_c4095b0be2e4363f8978a1570e0293ee093436f1e1c61d99b48502ac317025e8"
+            ),
+            (
+                PointCloud2Update.self, "map_msgs/msg/PointCloud2Update",
+                "RIHS01_dc9ec6ad32c09174112325b72bef1b6c76b80abd842de43c66909215e521487c"
+            ),
+            (
+                ProjectedMap.self, "map_msgs/msg/ProjectedMap",
+                "RIHS01_97cc11d08fa5ccf35fa540abb50d9c415b8c3c3f1cefe5ac1198aa416749b563"
+            ),
+            (
+                ProjectedMapInfo.self, "map_msgs/msg/ProjectedMapInfo",
+                "RIHS01_99f95792a7ed7a784566add925ce2ac13e61cdb14e1e6804ca8e3fe0a5baaf13"
+            ),
+        ]
+        for (type, name, hash) in messages {
+            XCTAssertEqual(type.typeInfo.typeHash, hash, name)
+            for distro in [ROS2Distro.jazzy, .kilted, .lyrical, .rolling] {
+                XCTAssertEqual(type.typeInfo(for: distro).typeHash, hash, "\(name) \(distro)")
+            }
+            for distro in ROS2Distro.allCases {
+                XCTAssertEqual(type.typeInfo(for: distro).typeName, name, "\(distro)")
+            }
+            XCTAssertNil(type.typeInfo(for: .humble).typeHash, name)
+        }
+    }
+
+    /// The request, response and service hashes (in that order) of the five map_msgs services, the
+    /// same on Jazzy, Kilted, Lyrical and Rolling. Humble has the names and no hashes.
+    func testMapMsgsServiceHashesOnEveryDistribution() {
+        let services: [(typeInfo: (ROS2Distro) -> ROS2ServiceTypeInfo, name: String, hashes: [String])] = [
+            (
+                GetMapROISrv.typeInfo(for:), "GetMapROI",
+                [
+                    "RIHS01_29d1d618abcf6b88af1168e63584fe3419f3ec2c49a48eada9c73a13410e8ca9",
+                    "RIHS01_62f9199aa9db821390a97c8c8d31947662a231c0a3ed6be5fc0b5f2f6cebb424",
+                    "RIHS01_22e41ac30f96dc8d053cccee57fc45f9f43da197ee0c0f056a1ac192419e535f",
+                ]
+            ),
+            (
+                GetPointMapSrv.typeInfo(for:), "GetPointMap",
+                [
+                    "RIHS01_3ad35e3dcc5400d299308682625c1c119e9acfb03f71a1cb0836b981fabcc8a8",
+                    "RIHS01_b5655e37bb261512e1cc9211116ee33ee6ca5d7001b16d246802fb65e29e49b1",
+                    "RIHS01_0328e4cefc6fde45480d52791ce6f0229025cb763e8e291e9781f5c718f27f08",
+                ]
+            ),
+            (
+                GetPointMapROISrv.typeInfo(for:), "GetPointMapROI",
+                [
+                    "RIHS01_b755a5eea90628494df638dbc84ab73704c84f76c584a2c60fdd7eac2862c6bc",
+                    "RIHS01_f63da41174115aad7cdef699372edc966d027d99abc6062ee06a6ee0066e0cff",
+                    "RIHS01_c854569c8db605132dc382a4c1c33cd8235be5078317c442bf58168e3eb5841c",
+                ]
+            ),
+            (
+                ProjectedMapsInfoSrv.typeInfo(for:), "ProjectedMapsInfo",
+                [
+                    "RIHS01_deaea19584a3e5d0a5b46c6e195b8c87466050cd4ed776bf8c2b5da803aa1bdc",
+                    "RIHS01_f5e4169865543c3b905e05807015b55b7c1cc9109bd428a0e5a7c0b5659eb32e",
+                    "RIHS01_3a44fc9f8314d0b70d757f7f176a914b85132bf5172b142706aaaebd83bb438b",
+                ]
+            ),
+            (
+                SetMapProjectionsSrv.typeInfo(for:), "SetMapProjections",
+                [
+                    "RIHS01_0d1947442638c0d7657dad61143cca5d4e86dbaa05a04e831b82bae99a56b15e",
+                    "RIHS01_50d50aa14207960b137a3d7cec578442ad103dc5bc622d5275f3457e2591827a",
+                    "RIHS01_85bd7e1f80ef0b8790e087cc38c7ebfb31bb472dcb2f9ed84f80ba6910b2b000",
+                ]
+            ),
+        ]
+        for (typeInfo, name, hashes) in services {
+            for distro in [ROS2Distro.jazzy, .kilted, .lyrical, .rolling] {
+                let info = typeInfo(distro)
+                XCTAssertEqual(info.requestTypeHash, hashes[0], "\(name) \(distro)")
+                XCTAssertEqual(info.responseTypeHash, hashes[1], "\(name) \(distro)")
+                XCTAssertEqual(info.serviceTypeHash, hashes[2], "\(name) \(distro)")
+            }
+            let humble = typeInfo(.humble)
+            XCTAssertEqual(humble.serviceName, "map_msgs/srv/\(name)")
+            XCTAssertEqual(humble.requestTypeName, "map_msgs/srv/\(name)_Request")
+            XCTAssertEqual(humble.responseTypeName, "map_msgs/srv/\(name)_Response")
+            XCTAssertNil(humble.requestTypeHash, name)
+            XCTAssertNil(humble.responseTypeHash, name)
+            XCTAssertNil(humble.serviceTypeHash, name)
+        }
+        XCTAssertEqual(GetMapROIRequest.typeInfo.typeHash, GetMapROISrv.typeInfo.requestTypeHash)
+        XCTAssertEqual(SetMapProjectionsResponse.typeInfo.typeHash, SetMapProjectionsSrv.typeInfo.responseTypeHash)
+        XCTAssertNil(GetMapROIRequest.typeInfo(for: .humble).typeHash)
     }
 }

@@ -9,6 +9,27 @@
   `Nav2MsgsMessageTypes.all`. Generated from the navigation2 release tags `idl.lock` already pins
   (1.1.20, 1.3.14, 1.4.2 and 1.5.3). The two definitions are the same in all four: the same bytes
   on Humble, Jazzy, Kilted, Lyrical and Rolling, and one type hash each on Jazzy and later.
+- New module `MapMsgs`, the package `map_msgs`: the messages `OccupancyGridUpdate` (costmap
+  updates), `PointCloud2Update` (with `ADD` and `DELETE`), `ProjectedMap` and `ProjectedMapInfo`,
+  `MapMsgsMessageTypes.all`, and the services `GetMapROISrv`, `GetPointMapSrv`,
+  `GetPointMapROISrv`, `ProjectedMapsInfoSrv` and `SetMapProjectionsSrv` with their requests and
+  responses. Generated from navigation_msgs 2.1.0 (Humble), 2.4.1 (Jazzy), 2.5.0 (Kilted) and 2.6.1
+  (Lyrical), the release tags rosdistro lists, pinned in `idl.lock`; Rolling's release is 2.6.1
+  too. The package is the same in all four: the same bytes on every distribution, and one type
+  hash for each type on Jazzy and later.
+
+### Changed
+
+- `MapMsgs` uses the `StdMsgs`, `SensorMsgs` and `NavMsgs` products of
+  swift-ros2-common-interfaces, which this package already depends on. The generator reads
+  `nav_msgs` from the pinned `common_interfaces` as a dependency.
+- The oracles install `ros-<distro>-map-msgs`.
+
+### Known gaps
+
+- `map_msgs/srv/SaveMap` is not generated. `nav2_msgs` and `moveit_msgs` have a `SaveMap.srv`
+  too, and `swift-ros2-gen --types` picks interfaces by file name in every package it reads, so
+  that name would add all three services.
 
 ## 1.3.0 - 2026-12-10
 

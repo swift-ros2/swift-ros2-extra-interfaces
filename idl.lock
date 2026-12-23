@@ -1,9 +1,9 @@
 # Upstream IDL for Scripts/regenerate.sh and the oracles: <name> <url> <distribution> <commit>.
-# control_msgs, moveit_msgs, navigation2 (for nav2_msgs), octomap_msgs and
-# object_recognition_msgs are pinned at the release tag rosdistro lists for the distribution
-# (distribution.yaml "release: version"), which is what the oracle installs from apt. To move a
-# line: git ls-remote --tags <url> <version>, then run Scripts/regenerate.sh and commit this file
-# together with the regenerated sources.
+# control_msgs, moveit_msgs, navigation2 (for nav2_msgs), navigation_msgs (for map_msgs),
+# octomap_msgs and object_recognition_msgs are pinned at the release tag rosdistro lists for the
+# distribution (distribution.yaml "release: version"), which is what the oracle installs from apt.
+# To move a line: git ls-remote --tags <url> <version>, then run Scripts/regenerate.sh and commit
+# this file together with the regenerated sources.
 # common_interfaces, rcl_interfaces and unique_identifier_msgs are the commits
 # swift-ros2-common-interfaces' idl.lock pins: their types live in that package (or in
 # swift-ros2-rosidl), and the hashes of the types here must include the same dependency IDL.
@@ -22,6 +22,10 @@ navigation2 https://github.com/ros-navigation/navigation2.git humble a097086719c
 navigation2 https://github.com/ros-navigation/navigation2.git jazzy 58e4019eb149ed4387938d9cd13f38659b86f754
 navigation2 https://github.com/ros-navigation/navigation2.git kilted 3478badb7e2802c9ff1f805fb5493dc1d0792a5a
 navigation2 https://github.com/ros-navigation/navigation2.git lyrical ae23216fd4d0178f456975b644b842cb482a452e
+navigation_msgs https://github.com/ros-planning/navigation_msgs.git humble 1d8683359734a2c829b5cdb6b5a4e015bbbcb6a5
+navigation_msgs https://github.com/ros-planning/navigation_msgs.git jazzy 111e0b84c0fb675229fbaec8e7b794f42af145ae
+navigation_msgs https://github.com/ros-planning/navigation_msgs.git kilted 6526fdd075612d4707eae4797a12afcb0e97cd60
+navigation_msgs https://github.com/ros-planning/navigation_msgs.git lyrical b6df4fdf0f0ab27824f09d89e4bba563403206e4
 object_recognition_msgs https://github.com/wg-perception/object_recognition_msgs.git jazzy 811fb385ec4c1919dce2b30334fe9f49639073fd
 object_recognition_msgs https://github.com/wg-perception/object_recognition_msgs.git kilted 811fb385ec4c1919dce2b30334fe9f49639073fd
 object_recognition_msgs https://github.com/wg-perception/object_recognition_msgs.git lyrical 811fb385ec4c1919dce2b30334fe9f49639073fd

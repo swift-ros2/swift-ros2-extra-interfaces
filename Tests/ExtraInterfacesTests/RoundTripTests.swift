@@ -1,8 +1,10 @@
 import BuiltinInterfaces
 import ControlMsgs
 import GeometryMsgs
+import MapMsgs
 import MoveitMsgs
 import Nav2Msgs
+import NavMsgs
 import SensorMsgs
 import StdMsgs
 import SwiftROS2CDR
@@ -324,5 +326,145 @@ final class RoundTripTests: XCTestCase {
         XCTAssertEqual(Array(try roundTrip(empty)), Array(particleCloudBytes.prefix(20)) + [0x00, 0x00, 0x00, 0x00])
         let particle = try roundTrip(particleCloud.particles[0])
         XCTAssertEqual(Array(particle), [0x00, 0x01, 0x00, 0x00] + particleCloudBytes[28..<92])
+    }
+
+    // MARK: - map_msgs
+
+    /// A costmap update of 3 by 2 cells in a local costmap's frame.
+    private var occupancyGridUpdate: OccupancyGridUpdate {
+        OccupancyGridUpdate(
+            header: Header(stamp: Time(sec: 12, nanosec: 345), frameId: "odom"),
+            x: -3, y: 4, width: 3, height: 2, data: [0, 100, -1, 50, 99, 1])
+    }
+
+    /// The CDR bytes of `occupancyGridUpdate`, written out by hand from the ROS definition of
+    /// `map_msgs/msg/OccupancyGridUpdate`: `std_msgs/Header header` (`int32 sec`, `uint32 nanosec`,
+    /// `string frame_id`), `int32 x`, `int32 y`, `uint32 width`, `uint32 height` and `int8[] data`.
+    /// The offsets count from the end of the 4-byte encapsulation header, which is where CDR
+    /// alignment starts.
+    private let occupancyGridUpdateBytes: [UInt8] = [
+        0x00, 0x01, 0x00, 0x00,  // encapsulation header: CDR, little-endian
+        0x0c, 0x00, 0x00, 0x00,  // 0: header.stamp.sec = 12
+        0x59, 0x01, 0x00, 0x00,  // 4: header.stamp.nanosec = 345
+        0x05, 0x00, 0x00, 0x00,  // 8: header.frame_id, 5 bytes with its NUL
+        0x6f, 0x64, 0x6f, 0x6d, 0x00,  // 12: "odom"
+        0x00, 0x00, 0x00,  // 17: padding, an int32 starts at a multiple of 4
+        0xfd, 0xff, 0xff, 0xff,  // 20: x = -3
+        0x04, 0x00, 0x00, 0x00,  // 24: y = 4
+        0x03, 0x00, 0x00, 0x00,  // 28: width = 3
+        0x02, 0x00, 0x00, 0x00,  // 32: height = 2
+        0x06, 0x00, 0x00, 0x00,  // 36: data, 6 elements
+        0x00, 0x64, 0xff, 0x32, 0x63, 0x01,  // 40: data = 0, 100, -1, 50, 99, 1
+    ]
+
+    /// The hand-written bytes decode to the message and the message encodes to the same bytes, with
+    /// the codecs of every distribution: the definition is the same on all of them.
+    func testOccupancyGridUpdateGoldenBytes() throws {
+        XCTAssertEqual(occupancyGridUpdateBytes.count, 4 + 46)
+        XCTAssertEqual(
+            try OccupancyGridUpdate(from: try CDRDecoder(data: Data(occupancyGridUpdateBytes))), occupancyGridUpdate)
+        XCTAssertEqual(Array(try roundTrip(occupancyGridUpdate)), occupancyGridUpdateBytes)
+        for distro in ROS2Distro.allCases {
+            let decoder = try CDRDecoder(data: Data(occupancyGridUpdateBytes), distro: distro)
+            XCTAssertEqual(try OccupancyGridUpdate(from: decoder), occupancyGridUpdate, "\(distro)")
+            XCTAssertEqual(
+                Array(try roundTrip(occupancyGridUpdate, distro: distro)), occupancyGridUpdateBytes, "\(distro)")
+        }
+    }
+
+    /// An update without cells ends at its sequence count: the same bytes up to `y`, then `width`,
+    /// `height` and the count, all 0.
+    func testOccupancyGridUpdateWithoutCells() throws {
+        let update = OccupancyGridUpdate(header: occupancyGridUpdate.header, x: -3, y: 4)
+        XCTAssertEqual(
+            Array(try roundTrip(update)), Array(occupancyGridUpdateBytes.prefix(32)) + [UInt8](repeating: 0, count: 12))
+    }
+
+    /// Round-trips `value` with the codecs of every distribution, which must all write the same
+    /// bytes, and returns them.
+    @discardableResult
+    private func roundTripOnEveryDistribution<T: CDRCodable & Equatable>(
+        _ value: T, file: StaticString = #filePath, line: UInt = #line
+    ) throws -> Data {
+        let jazzy = try roundTrip(value, distro: .jazzy, file: file, line: line)
+        for distro in ROS2Distro.allCases {
+            let bytes = try roundTrip(value, distro: distro, file: file, line: line)
+            XCTAssertEqual(bytes, jazzy, "\(distro)", file: file, line: line)
+        }
+        return jazzy
+    }
+
+    /// A cloud of two points with one `float32` field.
+    private var pointCloud: PointCloud2 {
+        PointCloud2(
+            header: Header(frameId: "map"), height: 1, width: 2,
+            fields: [PointField(name: "x", offset: 0, datatype: PointField.FLOAT32, count: 1)],
+            pointStep: 4, rowStep: 8, data: [0, 0, 128, 63, 0, 0, 0, 64], isDense: true)
+    }
+
+    /// A map of 3 by 1 cells.
+    private var occupancyGrid: OccupancyGrid {
+        OccupancyGrid(
+            header: Header(frameId: "map"),
+            info: MapMetaData(
+                resolution: 0.05, width: 3, height: 1, origin: Pose(position: Point(x: -1, y: -2, z: 0))),
+            data: [0, 100, -1])
+    }
+
+    /// `header` (16 bytes with "map"), `uint32 type`, then the cloud: its header (16), `height`,
+    /// `width`, one `PointField` ("x" and 2 bytes of padding, `offset`, `datatype` and 3 of padding,
+    /// `count`), `is_bigendian` and 3 of padding, `point_step`, `row_step`, 8 bytes of `data` after
+    /// their count, and `is_dense`: 93 bytes.
+    func testPointCloud2UpdateRoundTripsOnEveryDistribution() throws {
+        let update = PointCloud2Update(
+            header: Header(frameId: "map"), type: PointCloud2Update.DELETE, points: pointCloud)
+        let bytes = try roundTripOnEveryDistribution(update)
+        XCTAssertEqual(bytes.count, 4 + 93)
+        // `type` follows the 16-byte header.
+        XCTAssertEqual(Array(bytes[20..<24]), [0x01, 0x00, 0x00, 0x00])
+        try roundTripOnEveryDistribution(PointCloud2Update())
+    }
+
+    /// The map's three `int8` cells end at byte 103, so one byte of padding precedes `min_z` and
+    /// `max_z`, the last 16 of the 120 bytes.
+    func testProjectedMapRoundTripsOnEveryDistribution() throws {
+        let bytes = try roundTripOnEveryDistribution(ProjectedMap(map: occupancyGrid, minZ: 0.5, maxZ: 1.5))
+        XCTAssertEqual(bytes.count, 4 + 120)
+        XCTAssertEqual(
+            Array(bytes.suffix(20)),
+            [
+                0x00, 0x64, 0xff,  // map.data = 0, 100, -1
+                0x00,  // padding, a float64 starts at a multiple of 8
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f,  // min_z = 0.5
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf8, 0x3f,  // max_z = 1.5
+            ])
+    }
+
+    /// `frame_id` ("map", 8 bytes with its length) and six `float64`.
+    func testProjectedMapInfoRoundTripsOnEveryDistribution() throws {
+        let info = ProjectedMapInfo(frameId: "map", x: 1, y: 2, width: 3, height: 4, minZ: 0.5, maxZ: 1.5)
+        XCTAssertEqual(try roundTripOnEveryDistribution(info).count, 4 + 8 + 6 * 8)
+        try roundTripOnEveryDistribution(ProjectedMapInfo())
+    }
+
+    func testMapMsgsServicesRoundTripOnEveryDistribution() throws {
+        let info = ProjectedMapInfo(frameId: "odom", x: 1, y: 2, width: 3, height: 4, minZ: 0.5, maxZ: 1.5)
+        XCTAssertEqual(try roundTripOnEveryDistribution(GetMapROIRequest(x: 1, y: 2, lX: 3, lY: 4)).count, 4 + 4 * 8)
+        try roundTripOnEveryDistribution(GetMapROIResponse(subMap: occupancyGrid))
+        try roundTripOnEveryDistribution(GetPointMapResponse(map: pointCloud))
+        let volume = GetPointMapROIRequest(x: 1, y: 2, z: 3, r: 0.5, lX: 4, lY: 5, lZ: 6)
+        XCTAssertEqual(try roundTripOnEveryDistribution(volume).count, 4 + 7 * 8)
+        try roundTripOnEveryDistribution(GetPointMapROIResponse(subMap: pointCloud))
+        try roundTripOnEveryDistribution(ProjectedMapsInfoRequest(projectedMapsInfo: [info, ProjectedMapInfo()]))
+        try roundTripOnEveryDistribution(SetMapProjectionsResponse(projectedMapsInfo: [info]))
+    }
+
+    /// A request or a response without fields is one byte on the wire, the
+    /// `structure_needs_at_least_one_member` that rosidl gives an empty structure.
+    func testMapMsgsServiceHalvesWithoutFieldsAreOneByte() throws {
+        let oneByte: [UInt8] = [0x00, 0x01, 0x00, 0x00, 0x00]
+        XCTAssertEqual(Array(try roundTripOnEveryDistribution(GetPointMapRequest())), oneByte)
+        XCTAssertEqual(Array(try roundTripOnEveryDistribution(ProjectedMapsInfoResponse())), oneByte)
+        XCTAssertEqual(Array(try roundTripOnEveryDistribution(SetMapProjectionsRequest())), oneByte)
     }
 }
