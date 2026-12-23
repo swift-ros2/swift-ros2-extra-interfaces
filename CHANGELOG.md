@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 - 2026-12-22
+
+`nav2_msgs/msg/ParticleCloud`, the particles AMCL publishes, and the new module `MapMsgs`, the
+package `map_msgs` with `OccupancyGridUpdate` for costmap updates. It needs swift-ros2-rosidl
+1.3.0 and swift-ros2-common-interfaces 1.1.0, as 1.3.0 did, and the types 1.3.0 had do not
+change.
 
 ### Added
 
