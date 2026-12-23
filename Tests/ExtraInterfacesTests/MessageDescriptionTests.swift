@@ -1,6 +1,7 @@
 import ControlMsgs
 import Foundation
 import MoveitMsgs
+import Nav2Msgs
 import ObjectRecognitionMsgs
 import OctomapMsgs
 import SwiftROS2CDR
@@ -10,14 +11,16 @@ import XCTest
 /// The field descriptions and type lists that swift-ros2-gen writes, across packages.
 final class MessageDescriptionTests: XCTestCase {
     private static let allTypes: [any (ROS2Message & ROS2DescribedMessage).Type] =
-        ControlMsgsMessageTypes.all + MoveitMsgsMessageTypes.all + ObjectRecognitionMsgsMessageTypes.all
-        + OctomapMsgsMessageTypes.all
+        ControlMsgsMessageTypes.all + MoveitMsgsMessageTypes.all + Nav2MsgsMessageTypes.all
+        + ObjectRecognitionMsgsMessageTypes.all + OctomapMsgsMessageTypes.all
 
     func testTypeListsHoldEveryMessageOnce() {
         let names = Self.allTypes.map { $0.rosTypeName }
-        XCTAssertEqual(names.count, 31)
+        XCTAssertEqual(names.count, 33)
         XCTAssertEqual(Set(names).count, names.count)
         XCTAssertEqual(ControlMsgsMessageTypes.all.map { $0.rosTypeName }, ["control_msgs/msg/GripperCommand"])
+        XCTAssertEqual(
+            Nav2MsgsMessageTypes.all.map { $0.rosTypeName }, ["nav2_msgs/msg/Particle", "nav2_msgs/msg/ParticleCloud"])
         for type in Self.allTypes {
             XCTAssertEqual(type.rosTypeName, type.typeInfo.typeName)
         }
@@ -50,5 +53,25 @@ final class MessageDescriptionTests: XCTestCase {
         ] {
             XCTAssertTrue(headers.contains(Substring(name)), name)
         }
+    }
+
+    /// The definition a recorder stores for `nav2_msgs/msg/ParticleCloud`: its two fields by their
+    /// ROS names, then `nav2_msgs/Particle` and the standard types below it, each once.
+    func testParticleCloudDefinitionNamesTheParticle() {
+        let text = ParticleCloud.messageDefinition(for: .jazzy)
+        XCTAssertTrue(text.hasPrefix("std_msgs/Header header\nnav2_msgs/Particle[] particles\n"))
+        XCTAssertTrue(text.contains("MSG: nav2_msgs/Particle\ngeometry_msgs/Pose pose\nfloat64 weight\n"))
+        let headers = text.split(separator: "\n").filter { $0.hasPrefix("MSG: ") }
+        XCTAssertEqual(
+            headers,
+            [
+                "MSG: std_msgs/Header", "MSG: builtin_interfaces/Time", "MSG: nav2_msgs/Particle",
+                "MSG: geometry_msgs/Pose", "MSG: geometry_msgs/Point", "MSG: geometry_msgs/Quaternion",
+            ])
+        for distro in ROS2Distro.allCases {
+            XCTAssertEqual(ParticleCloud.messageDefinition(for: distro), text, "\(distro)")
+        }
+        XCTAssertEqual(ParticleCloud.fields.map(\.name), ["header", "particles"])
+        XCTAssertEqual(Particle.fields.map(\.name), ["pose", "weight"])
     }
 }

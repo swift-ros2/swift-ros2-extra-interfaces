@@ -254,4 +254,75 @@ final class RoundTripTests: XCTestCase {
             try roundTrip(NavigateToPose_FeedbackMessage(goalId: goalId, feedback: feedback), distro: distro)
         }
     }
+
+    // MARK: - ParticleCloud
+
+    /// What AMCL publishes on `particle_cloud`: a header, and a pose and a weight for each particle.
+    private var particleCloud: ParticleCloud {
+        ParticleCloud(
+            header: Header(stamp: Time(sec: 12, nanosec: 345), frameId: "map"),
+            particles: [
+                Particle(
+                    pose: Pose(
+                        position: Point(x: 1.5, y: -2.25, z: 0), orientation: Quaternion(x: 0, y: 0, z: 0, w: 1)),
+                    weight: 0.75),
+                Particle(
+                    pose: Pose(position: Point(x: -1, y: 3, z: 0), orientation: Quaternion(x: 0, y: 0, z: 1, w: 0)),
+                    weight: 0.25),
+            ])
+    }
+
+    /// The CDR bytes of `particleCloud`, written out by hand from the ROS definitions:
+    /// `nav2_msgs/msg/ParticleCloud` is `std_msgs/Header header` (`int32 sec`, `uint32 nanosec`,
+    /// `string frame_id`) and `Particle[] particles`, and `nav2_msgs/msg/Particle` is
+    /// `geometry_msgs/Pose pose` (a position of three `float64` and an orientation of four) and
+    /// `float64 weight`. The offsets count from the end of the 4-byte encapsulation header, which is
+    /// where CDR alignment starts.
+    private let particleCloudBytes: [UInt8] = [
+        0x00, 0x01, 0x00, 0x00,  // encapsulation header: CDR, little-endian
+        0x0c, 0x00, 0x00, 0x00,  // 0: header.stamp.sec = 12
+        0x59, 0x01, 0x00, 0x00,  // 4: header.stamp.nanosec = 345
+        0x04, 0x00, 0x00, 0x00,  // 8: header.frame_id, 4 bytes with its NUL
+        0x6d, 0x61, 0x70, 0x00,  // 12: "map"
+        0x02, 0x00, 0x00, 0x00,  // 16: particles, 2 elements
+        0x00, 0x00, 0x00, 0x00,  // 20: padding, a float64 starts at a multiple of 8
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf8, 0x3f,  // 24: particles[0].pose.position.x = 1.5
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xc0,  // 32: particles[0].pose.position.y = -2.25
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 40: particles[0].pose.position.z = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 48: particles[0].pose.orientation.x = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 56: particles[0].pose.orientation.y = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 64: particles[0].pose.orientation.z = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f,  // 72: particles[0].pose.orientation.w = 1
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe8, 0x3f,  // 80: particles[0].weight = 0.75
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0xbf,  // 88: particles[1].pose.position.x = -1
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x40,  // 96: particles[1].pose.position.y = 3
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 104: particles[1].pose.position.z = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 112: particles[1].pose.orientation.x = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 120: particles[1].pose.orientation.y = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x3f,  // 128: particles[1].pose.orientation.z = 1
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  // 136: particles[1].pose.orientation.w = 0
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xd0, 0x3f,  // 144: particles[1].weight = 0.25
+    ]
+
+    /// The hand-written bytes decode to the message and the message encodes to the same bytes, with
+    /// the codecs of every distribution: the two definitions are the same on all of them.
+    func testParticleCloudGoldenBytes() throws {
+        XCTAssertEqual(particleCloudBytes.count, 4 + 24 + 2 * 64)
+        XCTAssertEqual(try ParticleCloud(from: try CDRDecoder(data: Data(particleCloudBytes))), particleCloud)
+        XCTAssertEqual(Array(try roundTrip(particleCloud)), particleCloudBytes)
+        for distro in ROS2Distro.allCases {
+            let decoder = try CDRDecoder(data: Data(particleCloudBytes), distro: distro)
+            XCTAssertEqual(try ParticleCloud(from: decoder), particleCloud, "\(distro)")
+            XCTAssertEqual(Array(try roundTrip(particleCloud, distro: distro)), particleCloudBytes, "\(distro)")
+        }
+    }
+
+    /// A cloud without particles ends at its sequence count (the same header, then 0): no padding
+    /// follows it. One `Particle` is eight `float64`, the bytes 24 to 88 of the cloud above.
+    func testParticleCloudWithoutParticlesAndOneParticle() throws {
+        let empty = ParticleCloud(header: particleCloud.header)
+        XCTAssertEqual(Array(try roundTrip(empty)), Array(particleCloudBytes.prefix(20)) + [0x00, 0x00, 0x00, 0x00])
+        let particle = try roundTrip(particleCloud.particles[0])
+        XCTAssertEqual(Array(particle), [0x00, 0x01, 0x00, 0x00] + particleCloudBytes[28..<92])
+    }
 }

@@ -239,4 +239,26 @@ final class DistroTests: XCTestCase {
         XCTAssertNil(NavigateToPose_SendGoal_Request.typeInfo(for: .humble).typeHash)
         XCTAssertNil(NavigateToPose_FeedbackMessage.typeInfo(for: .humble).typeHash)
     }
+
+    // MARK: - ParticleCloud
+
+    /// `nav2_msgs/msg/Particle` and `ParticleCloud` are the same in nav2_msgs 1.1.20, 1.3.14, 1.4.2
+    /// and 1.5.3, and so are the types they hold: one hash on Jazzy, Kilted, Lyrical and Rolling,
+    /// none on Humble.
+    func testParticleCloudHasOneHashOnEveryDistribution() {
+        let particle = "RIHS01_c4c61cd1468c7253cc6cc483ebec0c07d8d7d76e5e6c2bcef15c1c77cf70534c"
+        let cloud = "RIHS01_193d8cb88ca2b98cd81ece15342744f054bb398ebfa8f6369914432303f42b11"
+        XCTAssertEqual(Particle.typeInfo.typeHash, particle)
+        XCTAssertEqual(ParticleCloud.typeInfo.typeHash, cloud)
+        for distro in [ROS2Distro.jazzy, .kilted, .lyrical, .rolling] {
+            XCTAssertEqual(Particle.typeInfo(for: distro).typeHash, particle, "\(distro)")
+            XCTAssertEqual(ParticleCloud.typeInfo(for: distro).typeHash, cloud, "\(distro)")
+        }
+        for distro in ROS2Distro.allCases {
+            XCTAssertEqual(Particle.typeInfo(for: distro).typeName, "nav2_msgs/msg/Particle", "\(distro)")
+            XCTAssertEqual(ParticleCloud.typeInfo(for: distro).typeName, "nav2_msgs/msg/ParticleCloud", "\(distro)")
+        }
+        XCTAssertNil(Particle.typeInfo(for: .humble).typeHash)
+        XCTAssertNil(ParticleCloud.typeInfo(for: .humble).typeHash)
+    }
 }

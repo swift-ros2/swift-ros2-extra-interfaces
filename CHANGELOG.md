@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `Nav2Msgs`: `nav2_msgs/msg/ParticleCloud` and the `nav2_msgs/msg/Particle` it holds, the
+  particles AMCL publishes (a `geometry_msgs/Pose` and a `float64 weight` each), and
+  `Nav2MsgsMessageTypes.all`. Generated from the navigation2 release tags `idl.lock` already pins
+  (1.1.20, 1.3.14, 1.4.2 and 1.5.3). The two definitions are the same in all four: the same bytes
+  on Humble, Jazzy, Kilted, Lyrical and Rolling, and one type hash each on Jazzy and later.
+
 ## 1.3.0 - 2026-12-10
 
 Every generated type describes itself (its ROS fields, constants and `ros2msg` definition) and

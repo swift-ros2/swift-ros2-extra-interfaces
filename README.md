@@ -29,7 +29,7 @@ dependencies: [
 | --- | --- | --- | --- |
 | `ControlMsgs` | `control_msgs` | `GripperCommand` (message), `GripperCommandAction` (action, with `Goal`, `Result` and `Feedback`) | Humble, Jazzy, Kilted, Lyrical |
 | `MoveitMsgs` | `moveit_msgs` | `ServoStatus` (message), `ServoCommandTypeSrv` (service, with `ServoCommandTypeRequest` and `ServoCommandTypeResponse`); `MoveGroupAction` (action, with `Goal`, `Result` and `Feedback`) and the messages it reaches: `AllowedCollisionEntry`, `AllowedCollisionMatrix`, `AttachedCollisionObject`, `BoundingVolume`, `CartesianPoint`, `CartesianTrajectory`, `CartesianTrajectoryPoint`, `CollisionObject`, `Constraints`, `GenericTrajectory`, `JointConstraint`, `LinkPadding`, `LinkScale`, `MotionPlanRequest`, `MoveItErrorCodes`, `ObjectColor`, `OrientationConstraint`, `PlanningOptions`, `PlanningScene`, `PlanningSceneWorld`, `PositionConstraint`, `RobotState`, `RobotTrajectory`, `TrajectoryConstraints`, `VisibilityConstraint`, `WorkspaceParameters` | Jazzy, Kilted, Lyrical |
-| `Nav2Msgs` | `nav2_msgs` | `NavigateToPoseAction` (action, with `Goal`, `Result` and `Feedback`) | Humble, Jazzy, Kilted, Lyrical |
+| `Nav2Msgs` | `nav2_msgs` | `NavigateToPoseAction` (action, with `Goal`, `Result` and `Feedback`); `ParticleCloud` and the `Particle` it holds (messages, AMCL's particles) | Humble, Jazzy, Kilted, Lyrical |
 | `ObjectRecognitionMsgs` | `object_recognition_msgs` | `ObjectType` (message, used by `CollisionObject`) | Jazzy, Kilted, Lyrical |
 | `OctomapMsgs` | `octomap_msgs` | `Octomap`, `OctomapWithPose` (messages, used by `PlanningSceneWorld`) | Jazzy, Kilted, Lyrical |
 
@@ -104,6 +104,9 @@ one hash on Jazzy and Kilted and another on Lyrical and Rolling. The action has 
 own: `NavigateToPoseAction.typeInfo(for:)` returns a `ROS2ActionTypeInfo` with one hash per type
 (goal, result, feedback, wrappers and services), and `NavigateToPose_FeedbackMessage.typeInfo(for:)`
 returns the feedback message's. Humble has no type hashes. Every other type has one hash.
+
+`nav2_msgs/msg/ParticleCloud` and `Particle` are the same in all four of those releases: the same
+bytes on every distribution, and one type hash each on Jazzy, Kilted, Lyrical and Rolling.
 
 swift-ros2 sends the layout and the hash of the distribution it runs against only from 3.1.0,
 which asks generated types for `typeInfo(for:)` and creates codecs for the context's
@@ -264,7 +267,8 @@ together with the regenerated sources.
   Linux, Windows and Android, builds DocC for every module, checks that resolving the package
   downloads no binaries, and compares the public API with the latest 1.x release.
 - The unit tests pin each ROS name, field label and constant, the CDR round trip of every type,
-  and the type hash and wire shape of the types.
+  and the type hash and wire shape of the types. For `ParticleCloud` they decode and encode CDR
+  bytes written out by hand from the ROS definition.
 - The oracle workflow runs swift-ros2-rosidl's reusable `interface-oracles.yml` on every pull
   request for Jazzy and Lyrical, and weekly for Kilted and Rolling. It compares every RIHS01
   type hash with the real `ros-<distro>-control-msgs`, `ros-<distro>-moveit-msgs`,

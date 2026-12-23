@@ -143,6 +143,24 @@ final class ContractTests: XCTestCase {
         XCTAssertEqual(NavigateToPoseAction.Result.SEND_GOAL_FAILURE, 2)
     }
 
+    /// AMCL's particles as a map view reads them: the cloud's frame, and a pose and a weight for
+    /// each particle.
+    func testParticleCloudNames() {
+        XCTAssertEqual(ParticleCloud.typeInfo.typeName, "nav2_msgs/msg/ParticleCloud")
+        XCTAssertEqual(Particle.typeInfo.typeName, "nav2_msgs/msg/Particle")
+        let particle = Particle(
+            pose: Pose(position: Point(x: 1.5, y: -2.25, z: 0), orientation: Quaternion(x: 0, y: 0, z: 0, w: 1)),
+            weight: 0.125)
+        XCTAssertEqual(particle.pose.position.x, 1.5)
+        XCTAssertEqual(particle.pose.position.y, -2.25)
+        XCTAssertEqual(particle.pose.orientation.w, 1)
+        XCTAssertEqual(particle.weight, 0.125)
+        let cloud = ParticleCloud(header: Header(frameId: "map"), particles: [particle, Particle()])
+        XCTAssertEqual(cloud.header.frameId, "map")
+        XCTAssertEqual(cloud.particles, [particle, Particle()])
+        XCTAssertEqual(ParticleCloud().particles, [])
+    }
+
     func testMoveItErrorCodesConstants() {
         XCTAssertEqual(MoveItErrorCodes.UNDEFINED, 0)
         XCTAssertEqual(MoveItErrorCodes.SUCCESS, 1)

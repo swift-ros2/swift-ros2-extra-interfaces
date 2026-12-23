@@ -257,6 +257,16 @@ enum OracleSamples {
             encode: { try oracleEncode(NavigateToPoseAction.Result.oracleSample(), $0) },
             reencode: { try oracleReencode(NavigateToPoseAction.Result.self, $0, $1) }),
         OracleType(
+            rosName: "nav2_msgs/msg/Particle",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(Particle.oracleSample(), $0) },
+            reencode: { try oracleReencode(Particle.self, $0, $1) }),
+        OracleType(
+            rosName: "nav2_msgs/msg/ParticleCloud",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(ParticleCloud.oracleSample(), $0) },
+            reencode: { try oracleReencode(ParticleCloud.self, $0, $1) }),
+        OracleType(
             rosName: "object_recognition_msgs/msg/ObjectType",
             distributions: ["jazzy", "kilted", "lyrical"],
             encode: { try oracleEncode(ObjectType.oracleSample(), $0) },
