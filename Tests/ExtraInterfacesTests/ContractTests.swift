@@ -1,9 +1,12 @@
 import ControlMsgs
 import GeometryMsgs
+import MapMsgs
 import MoveitMsgs
 import Nav2Msgs
+import NavMsgs
 import ObjectRecognitionMsgs
 import OctomapMsgs
+import SensorMsgs
 import StdMsgs
 import SwiftROS2Messages
 import XCTest
@@ -141,6 +144,100 @@ final class ContractTests: XCTestCase {
         XCTAssertEqual(NavigateToPoseAction.Result.TIMEOUT, 9003)
         XCTAssertEqual(NavigateToPoseAction.Result.GOAL_REJECTED, 1)
         XCTAssertEqual(NavigateToPoseAction.Result.SEND_GOAL_FAILURE, 2)
+    }
+
+    /// AMCL's particles as a map view reads them: the cloud's frame, and a pose and a weight for
+    /// each particle.
+    func testParticleCloudNames() {
+        XCTAssertEqual(ParticleCloud.typeInfo.typeName, "nav2_msgs/msg/ParticleCloud")
+        XCTAssertEqual(Particle.typeInfo.typeName, "nav2_msgs/msg/Particle")
+        let particle = Particle(
+            pose: Pose(position: Point(x: 1.5, y: -2.25, z: 0), orientation: Quaternion(x: 0, y: 0, z: 0, w: 1)),
+            weight: 0.125)
+        XCTAssertEqual(particle.pose.position.x, 1.5)
+        XCTAssertEqual(particle.pose.position.y, -2.25)
+        XCTAssertEqual(particle.pose.orientation.w, 1)
+        XCTAssertEqual(particle.weight, 0.125)
+        let cloud = ParticleCloud(header: Header(frameId: "map"), particles: [particle, Particle()])
+        XCTAssertEqual(cloud.header.frameId, "map")
+        XCTAssertEqual(cloud.particles, [particle, Particle()])
+        XCTAssertEqual(ParticleCloud().particles, [])
+    }
+
+    /// A costmap update as a map view applies it: the corner of the patch in cells, its size and
+    /// its cells in row-major order.
+    func testOccupancyGridUpdateNames() {
+        XCTAssertEqual(OccupancyGridUpdate.typeInfo.typeName, "map_msgs/msg/OccupancyGridUpdate")
+        let update = OccupancyGridUpdate(
+            header: Header(frameId: "map"), x: -3, y: 4, width: 2, height: 1, data: [0, 100])
+        XCTAssertEqual(update.header.frameId, "map")
+        XCTAssertEqual(update.x, -3)
+        XCTAssertEqual(update.y, 4)
+        XCTAssertEqual(update.width, 2)
+        XCTAssertEqual(update.height, 1)
+        XCTAssertEqual(update.data, [0, 100])
+    }
+
+    func testMapMsgsMessageNames() {
+        XCTAssertEqual(PointCloud2Update.typeInfo.typeName, "map_msgs/msg/PointCloud2Update")
+        XCTAssertEqual(ProjectedMap.typeInfo.typeName, "map_msgs/msg/ProjectedMap")
+        XCTAssertEqual(ProjectedMapInfo.typeInfo.typeName, "map_msgs/msg/ProjectedMapInfo")
+
+        let update = PointCloud2Update(
+            header: Header(frameId: "map"), type: PointCloud2Update.DELETE, points: PointCloud2(width: 3))
+        XCTAssertEqual(update.header.frameId, "map")
+        XCTAssertEqual(update.type, 1)
+        XCTAssertEqual(update.points.width, 3)
+
+        let map = ProjectedMap(map: OccupancyGrid(data: [0, 100]), minZ: 0.5, maxZ: 1.5)
+        XCTAssertEqual(map.map.data, [0, 100])
+        XCTAssertEqual(map.minZ, 0.5)
+        XCTAssertEqual(map.maxZ, 1.5)
+
+        let info = ProjectedMapInfo(frameId: "map", x: 1, y: 2, width: 3, height: 4, minZ: 0.5, maxZ: 1.5)
+        XCTAssertEqual(info.frameId, "map")
+        XCTAssertEqual([info.x, info.y, info.width, info.height, info.minZ, info.maxZ], [1, 2, 3, 4, 0.5, 1.5])
+    }
+
+    func testPointCloud2UpdateConstants() {
+        XCTAssertEqual(PointCloud2Update.ADD, 0)
+        XCTAssertEqual(PointCloud2Update.DELETE, 1)
+    }
+
+    func testMapMsgsServiceNames() {
+        let services: [(info: ROS2ServiceTypeInfo, name: String)] = [
+            (GetMapROISrv.typeInfo, "GetMapROI"), (GetPointMapSrv.typeInfo, "GetPointMap"),
+            (GetPointMapROISrv.typeInfo, "GetPointMapROI"), (ProjectedMapsInfoSrv.typeInfo, "ProjectedMapsInfo"),
+            (SetMapProjectionsSrv.typeInfo, "SetMapProjections"),
+        ]
+        for (info, name) in services {
+            XCTAssertEqual(info.serviceName, "map_msgs/srv/\(name)")
+            XCTAssertEqual(info.requestTypeName, "map_msgs/srv/\(name)_Request")
+            XCTAssertEqual(info.responseTypeName, "map_msgs/srv/\(name)_Response")
+        }
+        XCTAssertEqual(GetMapROIRequest.typeInfo.typeName, "map_msgs/srv/GetMapROI_Request")
+        XCTAssertEqual(SetMapProjectionsResponse.typeInfo.typeName, "map_msgs/srv/SetMapProjections_Response")
+    }
+
+    /// The region of interest of the two ROI services (`l_x`, `l_y` and `l_z` are `lX`, `lY` and
+    /// `lZ`) and the maps they answer with.
+    func testMapMsgsServiceLabels() {
+        let region = GetMapROIRequest(x: 1, y: 2, lX: 3, lY: 4)
+        XCTAssertEqual([region.x, region.y, region.lX, region.lY], [1, 2, 3, 4])
+        XCTAssertEqual(GetMapROIResponse(subMap: OccupancyGrid(data: [50])).subMap.data, [50])
+
+        let volume = GetPointMapROIRequest(x: 1, y: 2, z: 3, r: 0, lX: 4, lY: 5, lZ: 6)
+        XCTAssertEqual([volume.x, volume.y, volume.z, volume.r], [1, 2, 3, 0])
+        XCTAssertEqual([volume.lX, volume.lY, volume.lZ], [4, 5, 6])
+        XCTAssertEqual(GetPointMapROIResponse(subMap: PointCloud2(width: 7)).subMap.width, 7)
+        XCTAssertEqual(GetPointMapResponse(map: PointCloud2(height: 2)).map.height, 2)
+
+        let info = ProjectedMapInfo(frameId: "map", minZ: 0.5, maxZ: 1.5)
+        XCTAssertEqual(ProjectedMapsInfoRequest(projectedMapsInfo: [info]).projectedMapsInfo, [info])
+        XCTAssertEqual(SetMapProjectionsResponse(projectedMapsInfo: [info]).projectedMapsInfo, [info])
+        XCTAssertEqual(GetPointMapRequest(), GetPointMapSrv.Request())
+        XCTAssertEqual(ProjectedMapsInfoResponse(), ProjectedMapsInfoSrv.Response())
+        XCTAssertEqual(SetMapProjectionsRequest(), SetMapProjectionsSrv.Request())
     }
 
     func testMoveItErrorCodesConstants() {

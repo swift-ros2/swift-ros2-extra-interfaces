@@ -8,6 +8,24 @@ import StdMsgs
 import SwiftROS2CDR
 import SwiftROS2Messages
 
+extension Particle {
+    static func oracleSample() -> Particle {
+        var value = Particle()
+        value.pose = Pose.oracleSample()
+        value.weight = -2.25
+        return value
+    }
+}
+
+extension ParticleCloud {
+    static func oracleSample() -> ParticleCloud {
+        var value = ParticleCloud()
+        value.header = Header.oracleSample()
+        value.particles = [Particle.oracleSample(), Particle.oracleSample()]
+        return value
+    }
+}
+
 extension NavigateToPoseAction.Goal {
     static func oracleSample() -> NavigateToPoseAction.Goal {
         var value = NavigateToPoseAction.Goal()

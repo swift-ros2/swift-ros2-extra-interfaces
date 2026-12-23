@@ -4,8 +4,10 @@ import BuiltinInterfaces
 import ControlMsgs
 import Foundation
 import GeometryMsgs
+import MapMsgs
 import MoveitMsgs
 import Nav2Msgs
+import NavMsgs
 import ObjectRecognitionMsgs
 import OctomapMsgs
 import SensorMsgs
@@ -81,6 +83,76 @@ enum OracleSamples {
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
             encode: { try oracleEncode(GripperCommand.oracleSample(), $0) },
             reencode: { try oracleReencode(GripperCommand.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/msg/OccupancyGridUpdate",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(OccupancyGridUpdate.oracleSample(), $0) },
+            reencode: { try oracleReencode(OccupancyGridUpdate.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/msg/PointCloud2Update",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(PointCloud2Update.oracleSample(), $0) },
+            reencode: { try oracleReencode(PointCloud2Update.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/msg/ProjectedMap",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(ProjectedMap.oracleSample(), $0) },
+            reencode: { try oracleReencode(ProjectedMap.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/msg/ProjectedMapInfo",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(ProjectedMapInfo.oracleSample(), $0) },
+            reencode: { try oracleReencode(ProjectedMapInfo.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/GetMapROI_Request",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(GetMapROIRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetMapROIRequest.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/GetMapROI_Response",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(GetMapROIResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetMapROIResponse.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/GetPointMapROI_Request",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(GetPointMapROIRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetPointMapROIRequest.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/GetPointMapROI_Response",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(GetPointMapROIResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetPointMapROIResponse.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/GetPointMap_Request",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(GetPointMapRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetPointMapRequest.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/GetPointMap_Response",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(GetPointMapResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(GetPointMapResponse.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/ProjectedMapsInfo_Request",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(ProjectedMapsInfoRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(ProjectedMapsInfoRequest.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/ProjectedMapsInfo_Response",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(ProjectedMapsInfoResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(ProjectedMapsInfoResponse.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/SetMapProjections_Request",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(SetMapProjectionsRequest.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetMapProjectionsRequest.self, $0, $1) }),
+        OracleType(
+            rosName: "map_msgs/srv/SetMapProjections_Response",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(SetMapProjectionsResponse.oracleSample(), $0) },
+            reencode: { try oracleReencode(SetMapProjectionsResponse.self, $0, $1) }),
         OracleType(
             rosName: "moveit_msgs/action/MoveGroup_Feedback",
             distributions: ["jazzy", "kilted", "lyrical"],
@@ -256,6 +328,16 @@ enum OracleSamples {
             distributions: ["humble", "jazzy", "kilted", "lyrical"],
             encode: { try oracleEncode(NavigateToPoseAction.Result.oracleSample(), $0) },
             reencode: { try oracleReencode(NavigateToPoseAction.Result.self, $0, $1) }),
+        OracleType(
+            rosName: "nav2_msgs/msg/Particle",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(Particle.oracleSample(), $0) },
+            reencode: { try oracleReencode(Particle.self, $0, $1) }),
+        OracleType(
+            rosName: "nav2_msgs/msg/ParticleCloud",
+            distributions: ["humble", "jazzy", "kilted", "lyrical"],
+            encode: { try oracleEncode(ParticleCloud.oracleSample(), $0) },
+            reencode: { try oracleReencode(ParticleCloud.self, $0, $1) }),
         OracleType(
             rosName: "object_recognition_msgs/msg/ObjectType",
             distributions: ["jazzy", "kilted", "lyrical"],

@@ -19,5 +19,5 @@ jobs:
       # distribution. moveit-msgs depends on object-recognition-msgs and octomap-msgs; they are
       # listed because the oracles check their types too.
       apt-packages: >-
-        ros-${distro}-control-msgs ros-${distro}-moveit-msgs ros-${distro}-nav2-msgs
-        ros-${distro}-object-recognition-msgs ros-${distro}-octomap-msgs
+        ros-${distro}-control-msgs ros-${distro}-map-msgs ros-${distro}-moveit-msgs
+        ros-${distro}-nav2-msgs ros-${distro}-object-recognition-msgs ros-${distro}-octomap-msgs

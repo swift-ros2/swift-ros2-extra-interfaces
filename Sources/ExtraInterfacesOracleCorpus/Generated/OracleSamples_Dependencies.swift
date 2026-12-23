@@ -3,6 +3,7 @@
 import BuiltinInterfaces
 import Foundation
 import GeometryMsgs
+import NavMsgs
 import SensorMsgs
 import ShapeMsgs
 import StdMsgs
@@ -265,6 +266,55 @@ extension Accel {
         var value = Accel()
         value.linear = Vector3.oracleSample()
         value.angular = Vector3.oracleSample()
+        return value
+    }
+}
+
+extension PointCloud2 {
+    static func oracleSample() -> PointCloud2 {
+        var value = PointCloud2()
+        value.header = Header.oracleSample()
+        value.height = 70000
+        value.width = 70000
+        value.fields = [PointField.oracleSample(), PointField.oracleSample()]
+        value.isBigendian = true
+        value.pointStep = 70000
+        value.rowStep = 70000
+        value.data = [7, 7]
+        value.isDense = true
+        return value
+    }
+}
+
+extension PointField {
+    static func oracleSample() -> PointField {
+        var value = PointField()
+        value.name = "swift-ros2"
+        value.offset = 70000
+        value.datatype = 7
+        value.count = 70000
+        return value
+    }
+}
+
+extension OccupancyGrid {
+    static func oracleSample() -> OccupancyGrid {
+        var value = OccupancyGrid()
+        value.header = Header.oracleSample()
+        value.info = MapMetaData.oracleSample()
+        value.data = [-5, -5]
+        return value
+    }
+}
+
+extension MapMetaData {
+    static func oracleSample() -> MapMetaData {
+        var value = MapMetaData()
+        value.mapLoadTime = Time.oracleSample()
+        value.resolution = 1.5
+        value.width = 70000
+        value.height = 70000
+        value.origin = Pose.oracleSample()
         return value
     }
 }
